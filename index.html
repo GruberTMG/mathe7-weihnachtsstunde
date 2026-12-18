@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mission Nordstern – Weihnachts-Escape-Game Mathematik</title>
+<style>
+@font-face{font-family:"Fredoka";src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Fredoka";src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{
+  --night:#0a1230;--night2:#13204d;--night3:#1c2d66;
+  --ice:#c9ecff;--ice2:#7cc8ff;--ice3:#3d9fe6;
+  --gold:#ffc94a;--gold2:#ffb020;--red:#ff4d6d;--red2:#e0294b;
+  --green:#38d39f;--green2:#1fae7c;--purple:#a58bff;
+  --text:#f3f7ff;--muted:#a9b8d9;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);
+  --hfont:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --bfont:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--night);color:var(--text);font-family:var(--bfont);font-size:17px;line-height:1.45;overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+input,textarea{-webkit-user-select:text;user-select:text}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(1200px 600px at 15% -10%,rgba(56,211,159,.20),transparent 60%),
+   radial-gradient(900px 500px at 85% -5%,rgba(165,139,255,.22),transparent 60%),
+   radial-gradient(1000px 700px at 50% 120%,rgba(61,159,230,.25),transparent 60%),
+   linear-gradient(180deg,#070d24 0%,#0d1a43 55%,#16285e 100%)}
+#aurora{position:fixed;left:-20%;right:-20%;top:-120px;height:360px;z-index:0;pointer-events:none;opacity:.55;
+  background:linear-gradient(100deg,transparent 10%,rgba(56,211,159,.35) 30%,rgba(124,200,255,.25) 45%,rgba(165,139,255,.35) 60%,transparent 80%);
+  filter:blur(40px);animation:aur 18s ease-in-out infinite alternate}
+@keyframes aur{0%{transform:translateX(-6%) skewY(-4deg)}100%{transform:translateX(6%) skewY(3deg)}}
+#snow{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate(0,-20px)}50%{transform:translate(18px,50vh)}100%{transform:translate(-10px,105vh)}}
+@media (prefers-reduced-motion:reduce){.flake,#aurora{animation:none;display:none}}
+#app{position:relative;z-index:2;min-height:100%;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:16px 18px 40px}
+h1,h2,h3{font-family:var(--hfont);font-weight:700;margin:0 0 .4em;letter-spacing:.3px}
+h1{font-size:44px;line-height:1.05}
+h2{font-size:30px}
+h3{font-size:21px}
+p{margin:.3em 0 .8em}
+.muted{color:var(--muted)}
+.btn{font-family:var(--hfont);font-weight:600;font-size:19px;border:0;border-radius:16px;padding:14px 22px;cursor:pointer;color:#1b1030;background:var(--gold);box-shadow:0 5px 0 #c98a00,0 10px 24px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s;display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:52px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c98a00,0 4px 10px rgba(0,0,0,.35)}
+.btn.green{background:var(--green);box-shadow:0 5px 0 #138a61,0 10px 24px rgba(0,0,0,.35)}
+.btn.green:active{box-shadow:0 1px 0 #138a61}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 5px 0 #a3132f,0 10px 24px rgba(0,0,0,.35)}
+.btn.ghost{background:rgba(255,255,255,.1);color:var(--text);box-shadow:none;border:2px solid var(--line)}
+.btn.ghost:active{transform:translateY(2px)}
+.btn.small{font-size:16px;padding:9px 14px;min-height:42px;border-radius:12px}
+.btn.big{font-size:24px;padding:18px 34px;min-height:64px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line)}
+.pill.gold{background:rgba(255,201,74,.18);border-color:rgba(255,201,74,.5);color:var(--gold)}
+.pill.orange{background:rgba(255,140,60,.2);border-color:rgba(255,160,80,.6);color:#ffb37a}
+.pill.blue{background:rgba(124,200,255,.16);border-color:rgba(124,200,255,.5);color:var(--ice)}
+.pill.green{background:rgba(56,211,159,.16);border-color:rgba(56,211,159,.5);color:#8ff0cc}
+
+/* Header */
+#hdr{position:sticky;top:0;z-index:20;background:rgba(8,14,40,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#hdr .in{max-width:1120px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--hfont);font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo svg{width:30px;height:30px}
+@media (max-width:900px){.logo .lt{display:none}.cr{width:22px;height:26px;font-size:13px}.stat{font-size:16px;padding:5px 9px}#hdr .in{gap:8px}}
+.team{font-weight:800;color:var(--ice);font-size:15px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crys{display:flex;gap:4px;margin-left:auto}
+.cr{width:26px;height:30px;display:flex;align-items:center;justify-content:center;font-family:var(--hfont);font-weight:700;font-size:15px;color:rgba(255,255,255,.25);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(255,255,255,.08)}
+.cr.on{background:linear-gradient(160deg,#e8f8ff,#7cc8ff 60%,#3d9fe6);color:#0b2350;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.stat{font-family:var(--hfont);font-weight:600;font-size:18px;padding:5px 12px;border-radius:12px;background:rgba(255,255,255,.08);white-space:nowrap}
+.stat.pts{color:var(--gold)}
+.stat.time.warn{color:#fff;background:var(--red2);animation:pulse 1s infinite}
+.stat.time.over{color:#ffd0d8;background:rgba(224,41,75,.35)}
+@keyframes pulse{50%{opacity:.6}}
+.iconbtn{background:rgba(255,255,255,.08);border:0;color:var(--text);border-radius:12px;width:42px;height:38px;font-size:19px;cursor:pointer}
+
+/* Title */
+.title-hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;min-height:calc(100vh - 60px);padding-top:20px}
+@media (max-width:820px){.title-hero{grid-template-columns:1fr}.title-hero .fb-big{max-width:240px;margin:0 auto}}
+.kicker{font-family:var(--hfont);font-weight:600;color:var(--green);letter-spacing:3px;text-transform:uppercase;font-size:15px}
+.glitch{position:relative;display:inline-block;background:linear-gradient(180deg,#fff 30%,var(--ice2));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:64px;line-height:1}
+@media (max-width:600px){.glitch{font-size:44px}}
+.glitch.shake{animation:glitch .35s steps(2) 3}
+@keyframes glitch{0%{transform:translate(0)}25%{transform:translate(-3px,1px) skewX(-6deg)}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,2px) skewX(4deg)}100%{transform:translate(0)}}
+.alarm{display:inline-flex;align-items:center;gap:10px;background:rgba(255,77,109,.16);border:2px solid rgba(255,77,109,.6);color:#ffd0d8;padding:8px 14px;border-radius:14px;font-weight:800;animation:pulse 1.2s infinite}
+.bubble{position:relative;background:#fff;color:#14224f;border-radius:20px;padding:14px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.bubble b{color:#3d9fe6;font-family:var(--hfont)}
+.bubble:after{content:"";position:absolute;left:30px;bottom:-14px;border:14px solid transparent;border-top-color:#fff;border-bottom:0}
+.fb-float{animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.fb-eye{animation:blink 4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.ant{animation:pulse .9s infinite}
+
+/* forms */
+label.lbl{font-weight:800;display:block;margin:14px 0 6px}
+.tin{width:100%;font:inherit;font-size:20px;font-weight:700;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.08);color:#fff;outline:none}
+.tin:focus{border-color:var(--ice2);background:rgba(124,200,255,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--hfont);font-weight:600;font-size:18px;min-width:48px;min-height:46px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);cursor:pointer}
+.chip.sel{background:var(--ice2);border-color:var(--ice);color:#0b2350}
+.chip.ok{background:var(--green);border-color:#a5f5d8;color:#05301f}
+
+/* briefing */
+.brief{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
+@media (max-width:760px){.brief{grid-template-columns:1fr}}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:8px}
+@media (max-width:640px){.rules{grid-template-columns:1fr}}
+.rule{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.06);border-radius:16px;padding:12px 14px;border:1px solid var(--line)}
+.rule .ri{flex:0 0 42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(255,255,255,.1)}
+
+/* hub */
+.hubtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 8px}
+.mapbox{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.mapbox svg{display:block;width:100%;height:auto}
+.node{cursor:pointer}
+.node .ring{transition:transform .2s}
+.node:active .ring{transform:scale(.94)}
+.halo{transform-box:fill-box;transform-origin:center}
+.node.rec .halo{animation:halo 1.4s ease-out infinite}
+@keyframes halo{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+.node .lab{font-family:var(--hfont);font-weight:600;font-size:21px;fill:#fff;paint-order:stroke;stroke:#0a1230;stroke-width:6px;stroke-linejoin:round}
+.node .sub{font-family:var(--bfont);font-weight:800;font-size:15px;fill:var(--ice);paint-order:stroke;stroke:#0a1230;stroke-width:5px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:15px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.hublist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media (max-width:820px){.hublist{grid-template-columns:repeat(2,1fr)}}
+.hl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);cursor:pointer;font-weight:800;font-size:15px;color:var(--text);text-align:left;font-family:var(--bfont)}
+.hl.done{background:rgba(56,211,159,.14);border-color:rgba(56,211,159,.45)}
+.hl svg{flex:0 0 34px;height:34px}
+
+/* station */
+.st-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.st-icon{width:74px;height:74px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#2a4590,#16285e);border:2px solid var(--line);box-shadow:inset 0 2px 0 rgba(255,255,255,.15)}
+.st-icon svg{width:52px;height:52px}
+.st-icon.out{background:linear-gradient(160deg,#a8501f,#5d2a12)}
+.quip{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.quip .mini{flex:0 0 74px}
+.quip .bubble{flex:1}
+.quip .bubble:after{left:-12px;top:50%;bottom:auto;transform:translateY(-50%);border:12px solid transparent;border-right-color:#fff;border-left:0}
+.outdoor{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,rgba(255,140,60,.22),rgba(255,201,74,.12));border:2px dashed rgba(255,180,100,.7);border-radius:18px;padding:12px 16px;margin-bottom:14px}
+.outdoor .psym{flex:0 0 64px;height:64px;border-radius:16px;background:#1c2d66;border:3px solid #fff;display:flex;align-items:center;justify-content:center}
+.outdoor .psym svg{width:50px;height:50px}
+.part{margin-bottom:14px;position:relative;transition:border-color .2s,background .2s}
+.part.ok{border-color:rgba(56,211,159,.8);background:rgba(56,211,159,.10)}
+.part.bad{border-color:rgba(255,77,109,.85);background:rgba(255,77,109,.10);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.part .pk{position:absolute;top:-12px;left:18px;font-family:var(--hfont);font-weight:700;background:var(--ice2);color:#0b2350;border-radius:10px;padding:1px 10px;font-size:15px}
+.part.ok .pk{background:var(--green)}
+.part.bad .pk{background:var(--red);color:#fff}
+.part .verdict{position:absolute;top:12px;right:14px;font-size:22px}
+.q{font-weight:800;font-size:18px;margin:4px 0 10px;padding-right:34px}
+.ansrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--hfont);font-weight:600;font-size:20px}
+.field{min-width:120px;min-height:54px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.09);color:#fff;font-family:var(--hfont);font-weight:600;font-size:24px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.field.empty{color:rgba(255,255,255,.3)}
+.field.act{border-color:var(--gold);background:rgba(255,201,74,.16);box-shadow:0 0 0 4px rgba(255,201,74,.18)}
+.field.sm{min-width:80px;min-height:46px;font-size:22px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.frac .bar{width:100%;height:4px;border-radius:2px;background:#fff}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-family:var(--hfont);font-weight:600;vertical-align:middle;margin:0 2px}
+.fr span:first-child{border-bottom:2.5px solid currentColor;padding:0 3px 2px}
+.fr span:last-child{padding:2px 3px 0}
+.order-items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:700px){.order-items{grid-template-columns:repeat(2,1fr)}}
+.oi{position:relative;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;color:var(--text);font-family:var(--bfont);text-align:left}
+.oi b{display:block;font-size:16px}
+.oi .tv{font-family:var(--hfont);font-weight:700;font-size:24px;color:var(--ice)}
+.oi .num{position:absolute;top:-10px;right:-8px;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#1b1030;font-family:var(--hfont);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.oi.sel{border-color:var(--gold);background:rgba(255,201,74,.12)}
+.seq{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;min-height:44px}
+.seq .sq{font-family:var(--hfont);font-weight:600;padding:6px 12px;border-radius:10px;background:rgba(124,200,255,.18);border:1px solid rgba(124,200,255,.5)}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pcol{display:flex;flex-direction:column;gap:9px}
+.pc{min-height:56px;border-radius:14px;border:3px solid var(--line);background:rgba(255,255,255,.07);cursor:pointer;font-family:var(--hfont);font-weight:600;font-size:24px;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;position:relative}
+.pc.sel{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.pc .tag{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;font-size:14px;display:flex;align-items:center;justify-content:center;color:#0a1230}
+.tris{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.tri{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:10px}
+.tri svg{width:100%;height:auto;display:block;background:rgba(10,18,48,.5);border-radius:12px}
+.tri .tn{font-family:var(--hfont);font-weight:700;font-size:18px;margin:6px 0}
+.tri .chips{gap:6px;margin-bottom:6px}
+.tri .chip{font-size:14px;min-height:40px;padding:6px 8px;min-width:0}
+.tri svg{max-height:160px}
+.tri .cl{font-size:13px;font-weight:800;color:var(--muted);margin:4px 0 3px}
+.grid-wrap{overflow-x:auto}
+table.lg{border-collapse:separate;border-spacing:4px;margin:0 auto}
+table.lg th{font-size:14px;font-weight:800;color:var(--ice);padding:4px}
+table.lg th.rot{height:110px;vertical-align:bottom}
+table.lg th.rot div{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:15px}
+table.lg th.set{font-family:var(--hfont);font-size:16px;color:var(--gold)}
+table.lg td.nm{font-family:var(--hfont);font-weight:600;font-size:18px;padding-right:8px;text-align:right}
+.lc{width:50px;height:50px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.07);font-size:26px;font-weight:800;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lc.x{color:#ff8fa3}
+.lc.c{background:var(--green);border-color:#a5f5d8;color:#05301f}
+td.gap{width:14px}
+.actions{position:sticky;bottom:0;z-index:10;margin-top:8px;padding:12px 0 14px;background:linear-gradient(0deg,rgba(10,18,48,.96) 70%,rgba(10,18,48,0));display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.hint{border-left:5px solid var(--gold);background:rgba(255,201,74,.1);border-radius:12px;padding:10px 14px;margin:8px 0;font-weight:700}
+.hint b{color:var(--gold);font-family:var(--hfont)}
+.potential{font-weight:800;color:var(--muted);font-size:15px}
+.potential b{color:var(--gold);font-family:var(--hfont);font-size:18px}
+
+/* keypad */
+#kp{position:fixed;z-index:40;left:50%;bottom:10px;transform:translateX(-50%) translateY(140%);width:min(400px,96vw);background:rgba(18,30,72,.97);border:2px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .25s}
+#kp.open{transform:translateX(-50%) translateY(0)}
+#kp .kph{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px;font-weight:800;color:var(--ice);font-size:15px}
+#kp .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#kp .k{height:54px;border-radius:13px;border:0;background:rgba(255,255,255,.12);color:#fff;font-family:var(--hfont);font-weight:600;font-size:26px;cursor:pointer}
+#kp .k:active{background:rgba(255,255,255,.28)}
+#kp .k.op{background:rgba(124,200,255,.22)}
+#kp .k.ok{background:var(--gold);color:#1b1030;font-size:19px;grid-column:span 2}
+#kp .k.zero{grid-column:span 2}
+body.kpopen .wrap{padding-bottom:330px}
+
+/* modal */
+#ov{position:fixed;inset:0;z-index:60;background:rgba(4,8,24,.72);display:none;align-items:center;justify-content:center;padding:18px}
+#ov.open{display:flex}
+#ov .mod{width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(170deg,#1f3478,#121f4c);border:2px solid var(--line);border-radius:26px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:mod .3s}
+@keyframes mod{from{transform:scale(.85);opacity:0}}
+#ov .mod .row{justify-content:flex-end;margin-top:16px}
+.bigcrystal{width:130px;height:150px;margin:6px auto 8px;display:flex;align-items:center;justify-content:center;font-family:var(--hfont);font-weight:700;font-size:72px;color:#0b2350;
+ clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#ffffff,#9bd8ff 55%,#3d9fe6);animation:spinIn .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes spinIn{0%{transform:rotateY(540deg) scale(.2)}100%{transform:rotateY(0) scale(1)}}
+#fx{position:fixed;inset:0;z-index:70;pointer-events:none}
+.toast{position:fixed;z-index:80;left:50%;top:70px;transform:translateX(-50%);background:var(--red2);color:#fff;font-weight:800;padding:10px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toast 2.4s forwards}
+.toast.g{background:var(--green2)}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+
+/* final */
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.slot{width:58px;height:68px;border-radius:14px;border:3px dashed rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-family:var(--hfont);font-weight:700;font-size:36px;cursor:pointer}
+.slot.f{border-style:solid;border-color:var(--gold);background:rgba(255,201,74,.15);color:var(--gold)}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tile{width:62px;height:72px;border:0;cursor:pointer;font-family:var(--hfont);font-weight:700;font-size:34px;color:#0b2350;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff,#9bd8ff 55%,#3d9fe6)}
+.tile.used{opacity:.2;pointer-events:none}
+.sumtab{width:100%;border-collapse:collapse;font-size:18px}
+.sumtab td{padding:8px 6px;border-bottom:1px solid var(--line)}
+.sumtab td:last-child{text-align:right;font-family:var(--hfont);font-weight:600}
+.sumtab tr.tot td{font-size:24px;color:var(--gold);border-bottom:0}
+.resultcode{font-family:var(--hfont);font-weight:700;font-size:22px;background:#fff;color:#13204d;border-radius:16px;padding:14px 18px;text-align:center;margin:12px 0}
+.sky-scene{position:relative;height:260px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#050a1f,#13204d 70%,#1c2d66);border:1px solid var(--line)}
+.sleigh{position:absolute;top:40px;left:-340px;width:330px;animation:fly 6s ease-in-out infinite}
+@keyframes fly{0%{transform:translate(0,40px) rotate(4deg)}50%{transform:translate(700px,-10px) rotate(-4deg)}100%{transform:translate(1500px,30px) rotate(2deg)}}
+.moon{position:absolute;right:40px;top:26px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#ffe9a3);box-shadow:0 0 60px rgba(255,233,163,.6)}
+.foot{font-size:13px;color:var(--muted);text-align:center;margin-top:20px}
+.testbanner{position:fixed;z-index:90;bottom:0;left:0;right:0;background:#ffb020;color:#1b1030;font-weight:800;font-size:13px;text-align:center;padding:3px}
+</style>
+</head>
+<body>
+<div id="sky"></div><div id="aurora"></div><div id="snow"></div>
+<div id="app"></div>
+<div id="kp" aria-hidden="true"></div>
+<div id="ov"></div>
+<canvas id="fx"></canvas>
+
+<script>
+/* =========================================================
+   MISSION NORDSTERN – Weihnachts-Escape-Game Mathematik
+   SCORM 1.2 · eine SCO · für Moodle (bw.schule)
+   Einstellungen für Lehrkräfte: Objekt CFG direkt hier unten.
+   ========================================================= */
+var CFG = {
+  missionMin: 70,       // Spielzeit in Minuten (Countdown)
+  fullBonusMin: 35,     // bis zu dieser Zeit gibt es den vollen Zeitbonus
+  maxTimeBonus: 10,     // maximaler Zeitbonus
+  stationMax: 10,       // Punkte pro Station
+  hintCost: [2, 3],     // Kosten Tipp 1 / Tipp 2
+  wrongCost: 1,         // Abzug pro Fehlversuch
+  wrongCap: 4,          // maximal so viele Fehlversuche werden abgezogen
+  minSolved: 2,         // Mindestpunkte für eine selbst gelöste Station
+  emergencyAfterWrong: 4, // Notfall-Lösung ab so vielen Fehlversuchen (oder nach beiden Tipps)
+  finalMax: 5,          // Punkte für den Startcode
+  bonusMax: 5,          // Punkte Bonus-Mission
+  word: 'GESCHENK'
+};
+
+/* ---------------- SCORM 1.2 ---------------- */
+var SCORM = (function(){
+  var api = null, on = false, t0 = Date.now();
+  function scan(w){ var n=0; while(w && !w.API && w.parent && w.parent!==w && n<15){ n++; w=w.parent; } return (w && w.API) ? w.API : null; }
+  function locate(){ var a=null; try{ a=scan(window); }catch(e){} if(!a){ try{ if(window.opener) a=scan(window.opener); }catch(e){} } return a; }
+  function pad(n,l){ n=String(n); while(n.length<l) n='0'+n; return n; }
+  return {
+    init: function(){ api=locate(); if(api){ try{ var r=api.LMSInitialize(''); on = (r===true || r==='true'); }catch(e){ on=false; } } return on; },
+    active: function(){ return on; },
+    get: function(k){ if(!on) return ''; try{ var v=api.LMSGetValue(k); return v==null?'':String(v); }catch(e){ return ''; } },
+    set: function(k,v){ if(!on) return false; try{ return api.LMSSetValue(k,String(v)); }catch(e){ return false; } },
+    commit: function(){ if(on){ try{ api.LMSCommit(''); }catch(e){} } },
+    span: function(sec){ sec=Math.max(0,Math.round(sec)); return pad(Math.floor(sec/3600),2)+':'+pad(Math.floor(sec/60)%60,2)+':'+pad(sec%60,2)+'.00'; },
+    clock: function(){ var d=new Date(); return pad(d.getHours(),2)+':'+pad(d.getMinutes(),2)+':'+pad(d.getSeconds(),2); },
+    finish: function(){ if(!on) return; try{ api.LMSSetValue('cmi.core.session_time', this.span((Date.now()-t0)/1000)); api.LMSCommit(''); api.LMSFinish(''); }catch(e){} on=false; }
+  };
+})();
+
+/* ---------------- Stationen ---------------- */
+var F = function(n,d){ return '<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>'; };
+var STATIONS = [
+ { id:'s1', no:1, letter:'G', icon:'thermo', title:'Die Thermo-Sabotage', place:'Eis-Thermometer', topic:'Rationale Zahlen', outdoor:false,
+   quip:'Ich habe die Temperatur-Sensoren vertauscht. Ohne Ordnung friert hier ALLES ein! Hihi!',
+   story:'Die Heizungen am Nordpol spielen verrückt. Bringt die Sensoren wieder in Ordnung!',
+   parts:[
+    {k:'a', type:'order', q:'Sortiert die Orte von der <u>kältesten</u> zur <u>wärmsten</u> Temperatur. Tippt sie der Reihe nach an.',
+      items:[{id:'zk',b:'Zuckerstangen-Keller',v:'−8,5 °C'},{id:'kk',b:'Kakao-Küche',v:'+21 °C'},{id:'eg',b:'Eisgipfel',v:'−27 °C'},{id:'sg',b:'Schneemann-Garage',v:'−0,5 °C'},{id:'rs',b:'Rentierstall',v:'−12 °C'},{id:'gl',b:'Geschenkelager',v:'+4 °C'}],
+      sol:['eg','rs','zk','sg','gl','kk']},
+    {k:'b', type:'num', q:'Wie groß ist der Temperaturunterschied zwischen Eisgipfel (−27 °C) und Kakao-Küche (+21 °C)?', unit:'°C', ans:48},
+    {k:'c', type:'num', q:'Frostbyte lässt die Temperatur im Rentierstall (−12 °C) um 9 °C fallen. Wie kalt ist es dann?', unit:'°C', ans:-21}
+   ],
+   hints:['Je weiter eine negative Zahl von 0 entfernt ist, desto kälter ist es: −27 °C ist kälter als −12 °C.',
+          'b) Von −27 bis 0 sind es 27 Grad, von 0 bis +21 noch 21 Grad. c) Von −12 aus noch 9 Grad weiter nach unten (ins Minus).'],
+   solution:'a) Eisgipfel −27 → Rentierstall −12 → Zuckerstangen-Keller −8,5 → Schneemann-Garage −0,5 → Geschenkelager +4 → Kakao-Küche +21<br>b) 48 °C &nbsp; c) −21 °C',
+   ok:'Grrr! Die Heizungen laufen wieder … Aber meine anderen Schlösser schafft ihr NIE!' },
+
+ { id:'s2', no:2, letter:'E', icon:'ginger', title:'Das Teig-Desaster', place:'Lebkuchen-Bäckerei', topic:'Brüche', outdoor:false,
+   quip:'Ich habe den Lebkuchenteig in Brüche zerlegt. Viel Spaß beim Zusammenrechnen!',
+   story:'In der Bäckerei ist alles durcheinander. Rettet die Lebkuchen-Produktion!',
+   parts:[
+    {k:'a', type:'frac', q:'Wichtel Lotta nascht '+F(3,8)+' des Teigs, Wichtel Ben '+F(1,4)+'. Welcher Anteil des Teigs ist noch übrig?', ans:[3,8]},
+    {k:'b', type:'frac', reduce:true, q:'Frostbyte hat das Rezept verschlüsselt: '+F(18,24)+' kg Zucker. Kürzt den Bruch <u>vollständig</u>!', ans:[3,4], unit:'kg'},
+    {k:'c', type:'num', q:'Von 36 Lebkuchen bekommen '+F(2,3)+' einen Zuckerguss. Wie viele Lebkuchen sind das?', unit:'Stück', ans:24},
+    {k:'d', type:'num', q:'Für ein Blech braucht man '+F(3,4)+' kg Mehl. Wie viel Mehl braucht man für 6 Bleche? (als Dezimalzahl)', unit:'kg', ans:4.5}
+   ],
+   hints:['a) Macht alles zu Achteln: '+F(1,4)+' = '+F(2,8)+'. Der ganze Teig sind '+F(8,8)+'.',
+          'b) 18 und 24 sind beide durch 6 teilbar. c) '+F(1,3)+' von 36 sind 12. d) '+F(3,4)+' kg = 0,75 kg – und das mal 6.'],
+   solution:'a) '+F(3,8)+' &nbsp; b) '+F(3,4)+' kg &nbsp; c) 24 Lebkuchen &nbsp; d) 4,5 kg',
+   ok:'Pfff. Lebkuchen sind sowieso überbewertet. Ich mag nur Eiswürfel!' },
+
+ { id:'s3', no:3, letter:'S', icon:'gift', title:'Der Paket-Scanner', place:'Geschenke-Lager', topic:'Dezimalzahlen', outdoor:false,
+   quip:'Mein Paket-Scanner versteht nur noch Dezimalzahlen. Brüche? Kenn ich nicht! HAHA!',
+   story:'Der Scanner im Geschenke-Lager muss neu eingestellt werden.',
+   parts:[
+    {k:'a', type:'pair', q:'Verbindet jeden Bruch mit der passenden Dezimalzahl: erst links tippen, dann rechts. (Eine Dezimalzahl bleibt übrig!)',
+      left:[{id:'f1',h:F(1,4)},{id:'f2',h:F(3,5)},{id:'f3',h:F(7,8)},{id:'f4',h:F(1,3)},{id:'f5',h:F(3,2)}],
+      right:[{id:'d1',h:'0,6'},{id:'d2',h:'1,5'},{id:'d3',h:'0,35'},{id:'d4',h:'0,25'},{id:'d5',h:'0,333…'},{id:'d6',h:'0,875'}],
+      sol:{f1:'d4',f2:'d1',f3:'d6',f4:'d5',f5:'d2'}},
+    {k:'b', type:'num', q:'Paket A wiegt 2,75 kg, Paket B 1,8 kg. Wie schwer sind beide zusammen?', unit:'kg', ans:4.55},
+    {k:'c', type:'num', q:'Der Schlitten darf 50 kg zusätzlich tragen. Geladen sind schon 12 Pakete mit je 3,9 kg. Wie viele kg dürfen noch dazu?', unit:'kg', ans:3.2}
+   ],
+   hints:['a) Zähler durch Nenner teilen: 3 : 5 = 0,6 und 1 : 3 = 0,333…',
+          'b) Komma unter Komma: 2,75 + 1,80. c) 12 · 3,9 = 12 · 4 − 12 · 0,1 = 48 − 1,2.'],
+   solution:'a) '+F(1,4)+'=0,25 · '+F(3,5)+'=0,6 · '+F(7,8)+'=0,875 · '+F(1,3)+'=0,333… · '+F(3,2)+'=1,5 (0,35 bleibt übrig)<br>b) 4,55 kg &nbsp; c) 50 − 46,8 = 3,2 kg',
+   ok:'Mein Scanner! Ihr habt ihn repariert?! Das war so nicht geplant …' },
+
+ { id:'s4', no:4, letter:'C', icon:'crystal', title:'Das Kristall-Labor', place:'Eiskristall-Labor', topic:'Dreiecksarten', outdoor:false,
+   quip:'Ich habe alle Eiskristalle durcheinandergeworfen. Ohne Sortierung keine einzige Schneeflocke!',
+   story:'Im Labor werden Eiskristalle sortiert – nach ihren Seiten und nach ihren Winkeln.',
+   parts:[
+    {k:'a', type:'tri', q:'Bestimmt für jeden Kristall die Dreiecksart – nach Seiten UND nach Winkeln.',
+      items:[{id:'A',s:'gleichschenklig',a:'stumpfwinklig'},{id:'B',s:'gleichseitig',a:'spitzwinklig'},{id:'C',s:'unregelmäßig',a:'spitzwinklig'},{id:'D',s:'unregelmäßig',a:'rechtwinklig'},{id:'E',s:'gleichschenklig',a:'rechtwinklig'}]},
+    {k:'b', type:'choice', q:'Ein geheimer Kristall hat zwei Winkel mit 25° und 65°. Was für ein Dreieck ist er (nach Winkeln)?', opts:['spitzwinklig','rechtwinklig','stumpfwinklig'], ans:'rechtwinklig'}
+   ],
+   hints:['Nach Seiten: alle 3 gleich lang = gleichseitig, 2 gleich lang = gleichschenklig, alle verschieden = unregelmäßig. Kleine Striche auf den Seiten bedeuten: gleich lang!',
+          'Nach Winkeln: ein 90°-Winkel = rechtwinklig, ein Winkel über 90° = stumpfwinklig, alle unter 90° = spitzwinklig. b) Rechnet 180° − 25° − 65°.'],
+   solution:'A gleichschenklig/stumpfwinklig · B gleichseitig/spitzwinklig · C unregelmäßig/spitzwinklig · D unregelmäßig/rechtwinklig · E gleichschenklig/rechtwinklig<br>b) 180° − 25° − 65° = 90° → rechtwinklig',
+   ok:'Meine schönen chaotischen Kristalle … alle ordentlich sortiert. Wie langweilig!' },
+
+ { id:'s5', no:5, letter:'H', icon:'scale', title:'Die Lebkuchen-Waage', place:'Frostbytes Waage', topic:'Knobelei', outdoor:false,
+   quip:'Meine Waage ist unbestechlich. Wer nicht logisch denken kann, kommt hier nie weiter!',
+   story:'Drei Waagen sind im Gleichgewicht. Findet heraus, was ein Lebkuchen, ein Stern und eine Glocke wiegen.',
+   parts:[
+    {k:'a', type:'num', q:'Wie viel wiegt ein Lebkuchen?', unit:'g', ans:40},
+    {k:'b', type:'num', q:'Wie viel wiegt eine Glocke?', unit:'g', ans:10},
+    {k:'c', type:'num', q:'Ein Geschenk enthält 3 Lebkuchen, 2 Sterne und 4 Glocken. Wie schwer ist der Inhalt?', unit:'g', ans:220}
+   ],
+   hints:['Vergleicht Waage 1 und Waage 2: Links liegt genau ein Lebkuchen mehr – und rechts?',
+          'Lebkuchen = 110 g − 70 g = 40 g. Dann wiegt der Stern 70 g − 40 g = 30 g. Waage 3: Für zwei Glocken bleiben 50 g − 30 g.'],
+   solution:'Lebkuchen 40 g · Stern 30 g · Glocke 10 g<br>c) 3·40 + 2·30 + 4·10 = 120 + 60 + 40 = 220 g',
+   ok:'NEIN! Meine Waage! Wer hat euch so gut im Knobeln gemacht?!' },
+
+ { id:'s6', no:6, letter:'E', icon:'deer', title:'Die Rentier-Flugroute', place:'Außeneinsatz A', topic:'Winkelsumme', outdoor:true, poster:'A',
+   quip:'Die Flugrouten der Rentiere? GELÖSCHT! Nur ein paar Winkel habe ich übrig gelassen …',
+   story:'Die Rentiere brauchen ihre Flugrouten. Die Winkel stehen auf dem Poster.',
+   parts:[
+    {k:'a', type:'num', q:'Route 1 (Nordpol – Tannenhain – Eisberg): Wie groß ist der Winkel x?', unit:'°', ans:65},
+    {k:'b', type:'num', q:'Route 2 (gleichschenkliges Dreieck): Wie groß ist jeder der beiden Winkel y?', unit:'°', ans:70},
+    {k:'c', type:'num', q:'Route 3 (rechtwinkliges Dreieck): Wie groß ist der Winkel z?', unit:'°', ans:56}
+   ],
+   hints:['In JEDEM Dreieck ergeben die drei Winkel zusammen genau 180°.',
+          'Route 2: 180° − 40° = 140° – die beiden gleichen Winkel teilen sich das. Route 3: Der rechte Winkel hat 90°.'],
+   solution:'x = 180° − 47° − 68° = 65° · y = (180° − 40°) : 2 = 70° · z = 180° − 90° − 34° = 56°',
+   ok:'Die Rentiere wissen wieder, wo es langgeht?! Grrr … Na warte!' },
+
+ { id:'s7', no:7, letter:'N', icon:'tree', title:'Der Zahlen-Christbaum', place:'Außeneinsatz B', topic:'Rationale Zahlen & Brüche', outdoor:true, poster:'B',
+   quip:'Ich habe die Christbaumkugeln mit Zahlen verhext. Rechnet, wenn ihr euch traut!',
+   story:'Auf dem Poster stehen zwei Zahlen-Christbäume. Jede Kugel ist die Summe der beiden Kugeln direkt darunter.',
+   parts:[
+    {k:'a', type:'num', q:'Großer Baum: Welche Zahl steht in Kugel A?', ans:1.5},
+    {k:'b', type:'num', q:'Großer Baum: Welche Zahl steht ganz oben im Stern?', ans:-2},
+    {k:'c', type:'frac', q:'Kleiner Baum: Welcher Bruch steht ganz oben im Stern? (unechter Bruch erlaubt)', ans:[9,8]}
+   ],
+   hints:['Kugel A: Über A und der 3 steht 4,5. Welche Zahl plus 3 ergibt 4,5?',
+          'Rechnet Reihe für Reihe nach oben, z. B. 2,5 + (−4) = −1,5. Kleiner Baum: alles in Achtel umwandeln.'],
+   solution:'Großer Baum: A = 1,5 · Reihe 2: −1,5 | −2,5 | 4,5 · Reihe 3: −4 | 2 · Stern: −2<br>Kleiner Baum: '+F(3,4)+' | '+F(3,8)+' → Stern '+F(9,8),
+   ok:'Meine verhexten Kugeln … alle entzaubert. Das ist nicht fair!' },
+
+ { id:'s8', no:8, letter:'K', icon:'hat', title:'Das Wichtel-Chaos', place:'Außeneinsatz C', topic:'Logikrätsel', outdoor:true, poster:'C',
+   quip:'Die Wichtel haben die Geschenke vertauscht. CHAOS! Mein absolutes Lieblingswort!',
+   story:'Vier Wichtel packen je ein Geschenk in je eine Papierfarbe. Die Hinweise hängen auf dem Poster.',
+   parts:[
+    {k:'a', type:'grid', q:'Tippt in die Kästchen: 1× = ✗ (geht nicht), 2× = ✓ (richtig). Jede Zeile braucht in jedem Block genau ein ✓.',
+      people:['Fritzi','Jaro','Mila','Tom'],
+      sets:[{n:'Geschenk',c:['Skateboard','Teleskop','Kuscheltier','Knobelwürfel']},{n:'Papier',c:['rot','grün','gold','blau']}],
+      sol:{Fritzi:['Teleskop','blau'],Jaro:['Skateboard','gold'],Mila:['Knobelwürfel','rot'],Tom:['Kuscheltier','grün']}}
+   ],
+   hints:['Startet mit dem Kuscheltier: Rot und Blau gehen nicht, Gold hat schon das Skateboard … Und wer packt immer in Grün?',
+          'Tom hat das Kuscheltier in Grün. Mila bleibt dann nur noch der Knobelwürfel. Fritzi kann nicht Skateboard fahren …'],
+   solution:'Fritzi: Teleskop, blau · Jaro: Skateboard, gold · Mila: Knobelwürfel, rot · Tom: Kuscheltier, grün',
+   ok:'Die Wichtel haben wieder Ordnung?! Ich hasse Ordnung!' }
+];
+var SLUG = {s1:'Thermometer',s2:'Lebkuchen',s3:'Paketscanner',s4:'Kristalle',s5:'Waage',s6:'Rentierroute',s7:'Zahlenbaum',s8:'Wichtellogik'};
+var BONUS = { id:'bonus', parts:[
+  {k:'a', type:'num', q:'Wie viele Dreiecke stecken insgesamt in Frostbytes Eis-Tanne? (Auch große Dreiecke zählen, die aus mehreren kleinen bestehen!)', ans:18},
+  {k:'b', type:'num', q:'Frostbyte denkt sich eine Zahl. Er zieht 7 ab, multipliziert das Ergebnis mit (−2) und erhält 6. Welche Zahl hat er sich gedacht?', ans:4}
+]};
+
+/* ---------------- Zustand ---------------- */
+var S = null;          // persistenter Zustand (suspend_data)
+var A = {};            // aktuelle Eingaben (nicht persistent)
+var CHK = {};          // Prüf-Ergebnisse je Teil
+var UI = { screen:'title', sid:null, kpField:null, pairSel:null };
+var STUDENT = '';
+function freshState(){ return { v:1, team:'', no:0, mem:'', st:0, sec:{}, fin:0, fw:0, fp:0, tb:0, ft:0, bon:0, bw:0, bp:0, done:0, snd:1 }; }
+function sec(id){ if(!S.sec[id]) S.sec[id]={h:0,w:0,ok:0,p:0,x:0,o:0,t:0}; return S.sec[id]; }
+function solvedCount(){ var n=0; STATIONS.forEach(function(s){ if(S.sec[s.id] && S.sec[s.id].ok) n++; }); return n; }
+function stationPts(){ var n=0; STATIONS.forEach(function(s){ if(S.sec[s.id]) n+=S.sec[s.id].p||0; }); return n; }
+function total(){ return stationPts()+(S.fp||0)+(S.tb||0)+(S.bp||0); }
+function elapsed(){ if(!S.st) return 0; if(S.fin && S.ft) return S.ft; return Math.max(0,(Date.now()-S.st)/1000); }
+function mmss(sec){ sec=Math.max(0,Math.round(sec)); var m=Math.floor(sec/60), s=sec%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+function hintPenalty(h){ var p=0; for(var i=0;i<h;i++) p+=CFG.hintCost[i]; return p; }
+function potential(id){ var x=sec(id); return Math.max(CFG.minSolved, CFG.stationMax - hintPenalty(x.h) - Math.min(x.w,CFG.wrongCap)*CFG.wrongCost); }
+function timeBonus(sec){ var m=sec/60; if(m<=CFG.fullBonusMin) return CFG.maxTimeBonus; if(m>=CFG.missionMin) return 0; return Math.round(CFG.maxTimeBonus*(CFG.missionMin-m)/(CFG.missionMin-CFG.fullBonusMin)); }
+
+function save(loc){
+  if(!S) return;
+  if(!SCORM.active()) return;
+  SCORM.set('cmi.suspend_data', JSON.stringify(S));
+  SCORM.set('cmi.core.score.min','0'); SCORM.set('cmi.core.score.max','100');
+  SCORM.set('cmi.core.score.raw', String(Math.min(100,total())));
+  SCORM.set('cmi.core.lesson_location', loc||UI.screen);
+  SCORM.set('cmi.comments', ('Team: '+S.team+' (Nr. '+S.no+') | Mitglieder: '+S.mem+' | Stationen: '+solvedCount()+'/8 | Punkte: '+total()+' | Zeit: '+mmss(elapsed())).slice(0,4000));
+  SCORM.set('cmi.core.exit', S.done ? '' : 'suspend');
+  SCORM.commit();
+}
+function logI(id, resp, result, weight, latency){
+  if(!SCORM.active()) return;
+  var n = parseInt(SCORM.get('cmi.interactions._count'),10); if(isNaN(n)) n=0;
+  var p='cmi.interactions.'+n+'.';
+  SCORM.set(p+'id', id); SCORM.set(p+'type','fill-in');
+  SCORM.set(p+'student_response', String(resp).slice(0,250));
+  SCORM.set(p+'result', result);
+  if(weight!=null) SCORM.set(p+'weighting', String(weight));
+  if(latency!=null) SCORM.set(p+'latency', SCORM.span(latency));
+  SCORM.set(p+'time', SCORM.clock());
+}
+
+/* ---------------- Sound ---------------- */
+var AC=null;
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } } if(AC && AC.state==='suspended'){ try{AC.resume();}catch(e){} } return AC; }
+function tone(f,t0,d,type,vol){ var a=ac(); if(!a) return; var o=a.createOscillator(), g=a.createGain(); o.type=type||'triangle'; o.frequency.value=f; g.gain.setValueAtTime(0,a.currentTime+t0); g.gain.linearRampToValueAtTime(vol||.12,a.currentTime+t0+.01); g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+d); o.connect(g); g.connect(a.destination); o.start(a.currentTime+t0); o.stop(a.currentTime+t0+d+.05); }
+function sfx(kind){
+  if(!S || !S.snd) return;
+  try{
+    if(kind==='tap') tone(660,0,.06,'sine',.05);
+    else if(kind==='bad'){ tone(180,0,.18,'square',.06); tone(140,.12,.25,'square',.06); }
+    else if(kind==='good'){ [523,659,784,1046].forEach(function(f,i){ tone(f,i*.09,.3,'triangle',.11); }); }
+    else if(kind==='crystal'){ [1318,1568,2093,2637].forEach(function(f,i){ tone(f,i*.07,.5,'sine',.07); }); }
+    else if(kind==='alarm'){ for(var i=0;i<3;i++){ tone(880,i*.3,.15,'sawtooth',.05); tone(660,i*.3+.15,.15,'sawtooth',.05);} }
+    else if(kind==='jingle'){ var n=[659,659,659,0,659,659,659,0,659,784,523,587,659]; var d=[.15,.15,.3,.05,.15,.15,.3,.05,.15,.15,.2,.1,.5]; var t=0; n.forEach(function(f,i){ if(f) tone(f,t,d[i]+.05,'triangle',.11); t+=d[i]+.03; }); }
+  }catch(e){}
+}
+
+/* ---------------- Effekte ---------------- */
+(function snow(){ var box=document.getElementById('snow'); for(var i=0;i<38;i++){ var f=document.createElement('div'); f.className='flake'; var s=2+Math.random()*5; f.style.width=f.style.height=s+'px'; f.style.left=(Math.random()*100)+'%'; f.style.opacity=(.35+Math.random()*.55).toFixed(2); f.style.animationDuration=(9+Math.random()*12)+'s'; f.style.animationDelay=(-Math.random()*20)+'s'; box.appendChild(f);} })();
+function confetti(ms){
+  var c=document.getElementById('fx'); var x=c.getContext('2d'); if(!x) return;
+  c.width=window.innerWidth; c.height=window.innerHeight;
+  var cols=['#ffc94a','#ff4d6d','#38d39f','#7cc8ff','#ffffff','#a58bff'], P=[];
+  for(var i=0;i<140;i++) P.push({x:c.width/2+(Math.random()-.5)*120,y:c.height*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:4+Math.random()*6,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.4});
+  var t0=performance.now();
+  (function fr(t){ x.clearRect(0,0,c.width,c.height); P.forEach(function(p){ p.vy+=.35; p.x+=p.vx; p.y+=p.vy; p.a+=p.va; x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.r/2,-p.r/3,p.r,p.r*.66); x.restore(); });
+    if(t-t0<(ms||2400)) requestAnimationFrame(fr); else x.clearRect(0,0,c.width,c.height); })(t0);
+}
+function toast(msg,good){ var d=document.createElement('div'); d.className='toast'+(good?' g':''); d.innerHTML=msg; document.body.appendChild(d); setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },2500); }
+
+/* ---------------- Grafiken (SVG) ---------------- */
+var ICONS = {
+ thermo:'<rect x="25" y="5" width="14" height="40" rx="7" fill="#fff"/><rect x="29" y="16" width="6" height="30" rx="3" fill="#ff4d6d"/><circle cx="32" cy="49" r="11" fill="#fff"/><circle cx="32" cy="49" r="7.5" fill="#ff4d6d"/><path d="M42 13h7M42 21h7M42 29h7M42 37h5" stroke="#bfe6ff" stroke-width="3" stroke-linecap="round"/>',
+ ginger:'<circle cx="32" cy="15" r="10" fill="#c8813f"/><path d="M22 27 H42 L53 33 Q56 38 51 40 L44 37 V46 L50 56 Q50 61 45 59 L36 50 H28 L19 59 Q14 61 14 56 L20 46 V37 L13 40 Q8 38 11 33 Z" fill="#c8813f"/><circle cx="28.5" cy="13.5" r="1.8" fill="#3a2010"/><circle cx="35.5" cy="13.5" r="1.8" fill="#3a2010"/><path d="M27.5 18 Q32 21.5 36.5 18" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="32" cy="33" r="2.4" fill="#ff4d6d"/><circle cx="32" cy="41" r="2.4" fill="#38d39f"/><path d="M14 34.5 l3 2.5 M50 34.5 l-3 2.5 M19 55 l3 -1.5 M45 55 l-3 -1.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+ gift:'<rect x="10" y="27" width="44" height="30" rx="4" fill="#ff4d6d"/><rect x="7" y="19" width="50" height="11" rx="3" fill="#ff7590"/><rect x="28" y="19" width="8" height="38" fill="#ffc94a"/><path d="M32 19 C25 6 11 9 19 19 Z M32 19 C39 6 53 9 45 19 Z" fill="#ffc94a"/>',
+ crystal:'<path d="M32 6 L58 55 L6 55 Z" fill="#bfe6ff"/><path d="M32 6 L32 55 L6 55 Z" fill="#7cc8ff"/><path d="M32 6 L43 55 L32 55 Z" fill="#eaf8ff"/><path d="M52 6 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#fff"/>',
+ scale:'<rect x="30" y="13" width="4" height="40" fill="#ffc94a"/><rect x="17" y="51" width="30" height="6" rx="3" fill="#ffc94a"/><circle cx="32" cy="13" r="4" fill="#ffc94a"/><path d="M8 19 L56 12" stroke="#ffc94a" stroke-width="4" stroke-linecap="round"/><path d="M10 19 L3 34 M10 19 L19 34 M54 12 L46 27 M54 12 L62 27" stroke="#fff" stroke-width="1.6"/><path d="M1 34 Q10 44 21 34 Z" fill="#fff"/><path d="M44 27 Q54 37 64 27 Z" fill="#fff"/>',
+ deer:'<path d="M25 27 C21 18 16 14 11 5 M19 17 L10 15 M22 21 L17 9 M39 27 C43 18 48 14 53 5 M45 17 L54 15 M42 21 L47 9" stroke="#f3dcb4" stroke-width="3.6" fill="none" stroke-linecap="round"/><ellipse cx="18" cy="32" rx="7" ry="3.5" fill="#a8693a" transform="rotate(-25 18 32)"/><ellipse cx="46" cy="32" rx="7" ry="3.5" fill="#a8693a" transform="rotate(25 46 32)"/><ellipse cx="32" cy="40" rx="12" ry="15" fill="#a8693a"/><ellipse cx="32" cy="50" rx="8" ry="6" fill="#d39a66"/><ellipse cx="32" cy="47.5" rx="3.8" ry="3" fill="#3a2010"/><circle cx="27" cy="37" r="2.3" fill="#2b1608"/><circle cx="37" cy="37" r="2.3" fill="#2b1608"/>',
+ tree:'<path d="M32 5 L46 24 H39 L52 39 H43 L56 54 H8 L21 39 H12 L25 24 H18 Z" fill="#38d39f"/><path d="M32 5 L46 24 H39 L52 39 H43 L56 54 H32 Z" fill="#1fae7c"/><rect x="28" y="54" width="8" height="7" fill="#8a5a2b"/><circle cx="27" cy="30" r="3" fill="#ff4d6d"/><circle cx="38" cy="44" r="3" fill="#ffc94a"/><circle cx="22" cy="47" r="3" fill="#7cc8ff"/><circle cx="36" cy="20" r="2.6" fill="#ffc94a"/>',
+ hat:'<path d="M9 50 C17 30 30 12 51 9 C46 20 44 33 49 50 Z" fill="#ff4d6d"/><path d="M30 18 C40 12 47 10 51 9 C46 20 44 33 49 50 H40 C38 36 36 26 30 18Z" fill="#e0294b"/><rect x="5" y="47" width="50" height="11" rx="5.5" fill="#fff"/><circle cx="52" cy="9" r="6.5" fill="#fff"/>',
+ star:'<path d="M32 4 L39.6 23.5 L60 24.3 L44 37.2 L49.6 57.4 L32 45.6 L14.4 57.4 L20 37.2 L4 24.3 L24.4 23.5 Z" fill="#ffc94a"/><path d="M32 4 L39.6 23.5 L60 24.3 L44 37.2 L49.6 57.4 L32 45.6 Z" fill="#ffb020"/>'
+};
+function icon(name,size){ return '<svg viewBox="0 0 64 64" width="'+(size||48)+'" height="'+(size||48)+'" aria-hidden="true">'+ICONS[name]+'</svg>'; }
+
+function frostbyte(w, mood){
+  var brow = mood==='sad' ? '<path d="M43 35 L55 31 M77 35 L65 31" stroke="#5ff2ff" stroke-width="3" stroke-linecap="round"/>' : '<path d="M43 31 L55 36 M77 31 L65 36" stroke="#5ff2ff" stroke-width="3" stroke-linecap="round"/>';
+  var mouth = mood==='sad' ? '<path d="M50 58 Q60 52 70 58" stroke="#9cc7ef" stroke-width="3" fill="none" stroke-linecap="round"/>' : '<path d="M48 55 h24" stroke="#9cc7ef" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3"/>';
+  return '<svg viewBox="0 0 120 150" width="'+w+'" aria-label="Frostbyte">'+
+   '<ellipse cx="60" cy="144" rx="38" ry="5" fill="rgba(0,0,0,.25)"/>'+
+   '<line x1="60" y1="21" x2="60" y2="8" stroke="#9cc7ef" stroke-width="3"/><circle class="ant" cx="60" cy="7" r="5" fill="#ff4d6d"/>'+
+   '<path d="M30 94 L9 79 M9 79 l-5 -3 M9 79 l-2 -6" stroke="#6b4a2b" stroke-width="5" stroke-linecap="round"/>'+
+   '<path d="M90 94 L111 77 M111 77 l5 -3 M111 77 l1 -6" stroke="#6b4a2b" stroke-width="5" stroke-linecap="round"/>'+
+   '<circle cx="60" cy="108" r="34" fill="#f4fbff" stroke="#9cc7ef" stroke-width="3"/>'+
+   '<rect x="46" y="96" width="28" height="18" rx="5" fill="#0b1d3a"/><circle cx="53" cy="105" r="3" fill="#38d39f"/><circle cx="60" cy="105" r="3" fill="#ffc94a"/><circle class="ant" cx="67" cy="105" r="3" fill="#ff4d6d"/>'+
+   '<circle cx="60" cy="124" r="3.2" fill="#6fa8dc"/><circle cx="60" cy="134" r="3" fill="#6fa8dc"/>'+
+   '<path d="M34 72 Q60 84 86 72 L84 80 Q60 92 36 80 Z" fill="#3d9fe6"/><path d="M74 78 L82 98 L74 97 L68 82 Z" fill="#3d9fe6"/><path d="M44 76 l4 7 M56 79 l3 7 M68 78 l3 7" stroke="#bfe6ff" stroke-width="2.5"/>'+
+   '<rect x="30" y="20" width="60" height="48" rx="15" fill="#e8f4ff" stroke="#9cc7ef" stroke-width="3"/>'+
+   '<rect x="37" y="29" width="46" height="22" rx="9" fill="#0b1d3a"/>'+
+   '<g class="fb-eye" style="transform-origin:60px 41px"><rect x="45" y="37" width="10" height="9" rx="2" fill="#5ff2ff"/><rect x="65" y="37" width="10" height="9" rx="2" fill="#5ff2ff"/></g>'+ brow + mouth +
+   '</svg>';
+}
+function sleighSVG(){
+  return '<svg viewBox="0 0 330 120" width="330">'+
+  '<path d="M0 70 C40 60 70 80 110 66" stroke="rgba(255,233,163,.7)" stroke-width="3" fill="none" stroke-dasharray="2 8" stroke-linecap="round"/>'+
+  ['<g transform="translate(170,30)">','<g transform="translate(240,24)">'].map(function(g){ return g+
+    '<path d="M0 30 Q20 18 44 26 L52 18 L56 22 L48 32 Q46 40 40 42 L38 56 L34 56 L33 44 L14 44 L10 56 L6 56 L7 42 Q0 40 0 30Z" fill="#a8693a"/>'+
+    '<path d="M48 18 L46 6 M48 12 L42 8 M52 18 L58 6 M55 12 L61 10" stroke="#f3dcb4" stroke-width="2.5" stroke-linecap="round"/><circle cx="51" cy="24" r="1.6" fill="#2b1608"/></g>'; }).join('')+
+  '<path d="M120 62 L175 52 M120 70 L246 48" stroke="#ffc94a" stroke-width="1.6"/>'+
+  '<path d="M20 52 h92 q14 0 14 -16 h8 q0 30 -26 32 h-80 q-14 0 -14 -12z" fill="#e0294b"/>'+
+  '<path d="M14 82 h104 q12 0 16 -10" stroke="#ffc94a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 68 v14 M100 68 v14" stroke="#ffc94a" stroke-width="3"/>'+
+  '<rect x="34" y="28" width="22" height="24" rx="3" fill="#38d39f"/><rect x="43" y="28" width="5" height="24" fill="#ffc94a"/>'+
+  '<rect x="58" y="34" width="20" height="18" rx="3" fill="#7cc8ff"/><rect x="66" y="34" width="4" height="18" fill="#fff"/>'+
+  '<rect x="80" y="22" width="18" height="30" rx="3" fill="#a58bff"/><rect x="80" y="34" width="18" height="4" fill="#ffc94a"/>'+
+  '<circle cx="24" cy="36" r="9" fill="#ffd9b8"/><path d="M14 34 q10 -16 20 0z" fill="#ff4d6d"/><circle cx="34" cy="26" r="3" fill="#fff"/><path d="M16 40 q8 12 16 0" fill="#fff"/>'+
+  '</svg>';
+}
+
+/* Dreiecke für Station 4 */
+function triSVG(pts, opt){
+  var W=220,H=170; var cx=(pts[0][0]+pts[1][0]+pts[2][0])/3, cy=(pts[0][1]+pts[1][1]+pts[2][1])/3;
+  var s='<svg viewBox="0 0 '+W+' '+H+'"><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="rgba(124,200,255,.25)" stroke="#c9ecff" stroke-width="3" stroke-linejoin="round"/>';
+  (opt.ang||[]).forEach(function(a,i){ if(!a) return; var p=pts[i], dx=cx-p[0], dy=cy-p[1], L=Math.sqrt(dx*dx+dy*dy), d=(opt.d&&opt.d[i])||(a.length>3?30:27); s+='<text x="'+(p[0]+dx/L*d).toFixed(1)+'" y="'+(p[1]+dy/L*d+6).toFixed(1)+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="16" fill="#ffc94a">'+a+'</text>'; });
+  (opt.side||[]).forEach(function(lab,i){ if(!lab) return; var p=pts[i], q=pts[(i+1)%3], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, dx=mx-cx, dy=my-cy, L=Math.sqrt(dx*dx+dy*dy); s+='<text x="'+(mx+dx/L*16).toFixed(1)+'" y="'+(my+dy/L*16+5).toFixed(1)+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#fff">'+lab+'</text>'; });
+  (opt.tick||[]).forEach(function(n,i){ if(!n) return; var p=pts[i], q=pts[(i+1)%3], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, ux=q[0]-p[0], uy=q[1]-p[1], L=Math.sqrt(ux*ux+uy*uy); ux/=L; uy/=L; var nx=-uy, ny=ux; for(var k=0;k<n;k++){ var off=(k-(n-1)/2)*6; var bx=mx+ux*off, by=my+uy*off; s+='<line x1="'+(bx-nx*7).toFixed(1)+'" y1="'+(by-ny*7).toFixed(1)+'" x2="'+(bx+nx*7).toFixed(1)+'" y2="'+(by+ny*7).toFixed(1)+'" stroke="#ff4d6d" stroke-width="3"/>'; } });
+  if(opt.right!=null){ var i=opt.right, p=pts[i], a=pts[(i+1)%3], b=pts[(i+2)%3]; function u(v){ var dx=v[0]-p[0], dy=v[1]-p[1], L=Math.sqrt(dx*dx+dy*dy); return [dx/L*14, dy/L*14]; } var ua=u(a), ub=u(b); s+='<path d="M'+(p[0]+ua[0])+' '+(p[1]+ua[1])+' L'+(p[0]+ua[0]+ub[0])+' '+(p[1]+ua[1]+ub[1])+' L'+(p[0]+ub[0])+' '+(p[1]+ub[1])+'" fill="none" stroke="#ffc94a" stroke-width="2.5"/><circle cx="'+(p[0]+(ua[0]+ub[0])*.5)+'" cy="'+(p[1]+(ua[1]+ub[1])*.5)+'" r="1.8" fill="#ffc94a"/>'; }
+  return s+'</svg>';
+}
+var TRIS = {
+  A: triSVG([[20,128],[200,128],[110,76.04]],{ang:['30°','30°','120°'],tick:[0,1,1],d:[54,54,30]}),
+  B: triSVG([[38,140],[182,140],[110,15.3]],{ang:['60°','60°','60°'],side:['4 cm','4 cm','4 cm']}),
+  C: triSVG([[22,145],[198,145],[123.4,20]],{ang:['50°','60°','70°']}),
+  D: triSVG([[45,140],[185,140],[45,35]],{side:['4 cm','5 cm','3 cm'],right:0}),
+  E: triSVG([[55,140],[170,140],[55,25]],{side:['3 cm','','3 cm'],right:0,tick:[1,0,1]})
+};
+
+/* Waagen für Station 5 */
+function itemSVG(kind,x,y){
+  if(kind==='L') return '<g transform="translate('+x+','+y+') scale(.5)">'+ICONS.ginger+'</g>';
+  if(kind==='S') return '<g transform="translate('+x+','+y+') scale(.5)">'+ICONS.star+'</g>';
+  return '<g transform="translate('+x+','+y+') scale(.5)"><path d="M32 8 C18 8 16 24 14 40 L8 48 H56 L50 40 C48 24 46 8 32 8Z" fill="#ffc94a"/><circle cx="32" cy="53" r="6" fill="#ffb020"/><circle cx="32" cy="6" r="4" fill="#ffb020"/></g>';
+}
+function balanceSVG(items, weight, n){
+  var s='<svg viewBox="0 0 260 150" style="width:100%;max-width:300px"><text x="10" y="22" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#7cc8ff">Waage '+n+'</text>'+
+   '<rect x="127" y="40" width="6" height="88" fill="#ffc94a"/><path d="M100 138 h60 l-8 -10 h-44z" fill="#ffc94a"/><circle cx="130" cy="40" r="7" fill="#ffc94a"/>'+
+   '<rect x="30" y="37" width="200" height="6" rx="3" fill="#ffc94a"/>'+
+   '<path d="M55 40 L25 92 M55 40 L85 92 M205 40 L175 92 M205 40 L235 92" stroke="#c9ecff" stroke-width="1.6"/>'+
+   '<path d="M18 92 Q55 112 92 92 Z" fill="#e8f4ff"/><path d="M168 92 Q205 112 242 92 Z" fill="#e8f4ff"/>';
+  var w=items.length*31, x0=55-w/2;
+  items.forEach(function(k,i){ s+=itemSVG(k,x0+i*31,59); });
+  s+='<rect x="181" y="66" width="48" height="26" rx="6" fill="#3d4a7a"/><text x="205" y="85" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#fff">'+weight+'</text>';
+  return s+'</svg>';
+}
+
+/* Eis-Tanne für Bonus: 2 Linien von der Spitze, 2 waagerechte Girlanden */
+function bonusTreeSVG(){
+  var T=[150,20], L=[30,250], R=[270,250];
+  function lerp(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; }
+  var P1=lerp(L,R,1/3), P2=lerp(L,R,2/3);
+  var s='<svg viewBox="0 0 300 290" style="width:100%;max-width:340px;display:block;margin:0 auto">'+
+   '<rect x="138" y="250" width="24" height="26" fill="#8a5a2b"/>'+
+   '<polygon points="'+[T,L,R].map(function(p){return p.join(',');}).join(' ')+'" fill="rgba(56,211,159,.35)" stroke="#c9ecff" stroke-width="3.5" stroke-linejoin="round"/>'+
+   '<line x1="150" y1="20" x2="'+P1[0]+'" y2="'+P1[1]+'" stroke="#c9ecff" stroke-width="3"/>'+
+   '<line x1="150" y1="20" x2="'+P2[0]+'" y2="'+P2[1]+'" stroke="#c9ecff" stroke-width="3"/>';
+  [0.42,0.72].forEach(function(t){ var a=lerp(T,L,t), b=lerp(T,R,t); s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#ffc94a" stroke-width="3"/>'; });
+  s+='<g transform="translate(135,0) scale(.48)">'+ICONS.star+'</g>';
+  return s+'</svg>';
+}
+
+/* ---------------- Rendering ---------------- */
+var app = document.getElementById('app');
+function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function go(screen, sid){ closeKP(); closeModal(); UI.screen=screen; UI.sid=sid||null; UI.pairSel=null; render(); window.scrollTo(0,0); try{ document.scrollingElement.scrollTop=0; }catch(e){} if(S && S.st) save(screen+(sid?':'+sid:'')); }
+function header(){
+  var cr = STATIONS.map(function(s){ var ok=S.sec[s.id]&&S.sec[s.id].ok; return '<div class="cr'+(ok?' on':'')+'" title="Kristall '+s.no+'">'+(ok?s.letter:'?')+'</div>'; }).join('');
+  return '<div id="hdr"><div class="in"><div class="logo">'+icon('star',30)+'<span class="lt">MISSION NORDSTERN</span></div>'+
+   '<div class="team">'+esc(S.team||'')+'</div><div class="crys">'+cr+'</div>'+
+   '<div class="stat pts" id="hpts">★ '+total()+'</div><div class="stat time" id="htime">⏱ --:--</div>'+
+   '<button class="iconbtn" id="sndbtn" aria-label="Ton">'+(S.snd?'🔊':'🔇')+'</button></div></div>';
+}
+function tick(){
+  var el=document.getElementById('htime'); if(!el || !S || !S.st) return;
+  var rem = CFG.missionMin*60 - elapsed();
+  if(S.fin){ el.textContent='🏁 '+mmss(S.ft); el.className='stat time'; return; }
+  if(rem>=0){ el.textContent='⏱ '+mmss(rem); el.className='stat time'+(rem<600?' warn':''); }
+  else { el.textContent='⏱ +'+mmss(-rem); el.className='stat time over'; }
+}
+setInterval(tick,1000);
+
+function render(){
+  var h='';
+  if(UI.screen==='title') h=renderTitle();
+  else if(UI.screen==='team') h=renderTeam();
+  else if(UI.screen==='brief') h=renderBrief();
+  else if(UI.screen==='hub') h=header()+renderHub();
+  else if(UI.screen==='station') h=header()+renderStation(UI.sid);
+  else if(UI.screen==='final') h=header()+renderFinal();
+  else if(UI.screen==='win') h=header()+renderWin();
+  else if(UI.screen==='bonus') h=header()+renderBonus();
+  else if(UI.screen==='end') h=header()+renderEnd();
+  app.innerHTML=h; tick(); bindCommon();
+}
+function bindCommon(){ var b=document.getElementById('sndbtn'); if(b) b.onclick=function(){ S.snd=S.snd?0:1; b.textContent=S.snd?'🔊':'🔇'; save(); if(S.snd) sfx('tap'); }; }
+
+/* --- Titel --- */
+function renderTitle(){
+  setTimeout(function(){ var g=document.querySelector('.glitch'); if(g) g.classList.add('shake'); },600);
+  return '<div class="wrap"><div class="title-hero"><div>'+
+   '<div class="kicker">Weihnachts-Escape-Game · Mathematik</div>'+
+   '<h1 style="margin:10px 0 14px"><span class="glitch">MISSION<br>NORDSTERN</span></h1>'+
+   '<div class="alarm">⚠ SYSTEMALARM · Nordpol-Zentrale gehackt</div>'+
+   '<p style="font-size:20px;margin-top:18px;max-width:560px">Der Schlitten ist verriegelt. Nur das beste Elfen-Einsatzteam kann Weihnachten noch retten.</p>'+
+   '<div class="row" style="margin-top:22px"><button class="btn big" onclick="sfx(\'tap\');go(\'team\')">Einsatz annehmen ➜</button></div>'+
+   (STUDENT?'<p class="muted" style="margin-top:14px">Angemeldet als: '+esc(STUDENT)+'</p>':'')+
+   '</div><div class="fb-big"><div class="bubble" style="margin-bottom:18px"><b>FROSTBYTE:</b> Weihnachten fällt dieses Jahr AUS! HAHAHA!</div><div class="fb-float">'+frostbyte('100%')+'</div></div></div></div>';
+}
+/* --- Team --- */
+function renderTeam(){
+  var nos=''; for(var i=1;i<=20;i++) nos+='<button class="chip'+(S.no===i?' sel':'')+'" onclick="S.no='+i+';sfx(\'tap\');render()">'+i+'</button>';
+  setTimeout(function(){ var t=document.getElementById('tname'); if(t){ t.oninput=function(){ S.team=t.value.slice(0,30); }; } var m=document.getElementById('tmem'); if(m){ m.oninput=function(){ S.mem=m.value.slice(0,120); }; } },0);
+  return '<div class="wrap" style="max-width:760px;padding-top:40px"><div class="kicker">Schritt 1 von 2</div><h2>Euer Elfen-Einsatzteam</h2>'+
+   '<div class="card"><label class="lbl" for="tname">Teamname</label><input id="tname" class="tin" maxlength="30" placeholder="z. B. Die Polarfüchse" value="'+esc(S.team)+'" autocomplete="off">'+
+   '<label class="lbl">Team-Nummer (bekommt ihr von eurer Lehrkraft)</label><div class="chips">'+nos+'</div>'+
+   '<label class="lbl" for="tmem">Wer ist im Team? (Vornamen)</label><input id="tmem" class="tin" maxlength="120" placeholder="z. B. Lena, Can, Mia, Jonas" value="'+esc(S.mem)+'" autocomplete="off">'+
+   '<p class="muted" style="margin-top:12px">Wichtig: Nur ein iPad pro Team. Euer Ergebnis wird über dieses Moodle-Konto gespeichert.</p></div>'+
+   '<div class="row" style="margin-top:18px;justify-content:space-between"><button class="btn ghost" onclick="go(\'title\')">← Zurück</button><button class="btn" onclick="teamNext()">Weiter zum Briefing ➜</button></div></div>';
+}
+function teamNext(){
+  var t=document.getElementById('tname'), m=document.getElementById('tmem');
+  if(t) S.team=t.value.trim().slice(0,30); if(m) S.mem=m.value.trim().slice(0,120);
+  if(!S.team){ toast('Bitte gebt einen Teamnamen ein!'); sfx('bad'); return; }
+  if(!S.no){ toast('Bitte wählt eure Team-Nummer!'); sfx('bad'); return; }
+  if(!S.mem){ toast('Bitte tragt eure Vornamen ein!'); sfx('bad'); return; }
+  sfx('tap'); go('brief');
+}
+/* --- Briefing --- */
+function renderBrief(){
+  return '<div class="wrap" style="padding-top:30px"><div class="kicker">Schritt 2 von 2 · Geheimes Briefing</div><h2>Nordpol, 24. Dezember, 22:50 Uhr</h2>'+
+  '<div class="brief"><div><div class="fb-float">'+frostbyte('100%')+'</div></div><div class="card">'+
+  '<p style="font-size:19px">Der Supercomputer <b>NORDSTERN</b> steuert alles: die Geschenke-Fließbänder, die Rentier-Navigation und sogar die Kakao-Maschine. Doch plötzlich: <b style="color:var(--red)">SYSTEMALARM!</b></p>'+
+  '<p style="font-size:19px">Der Schnee-Roboter <b style="color:var(--ice2)">FROSTBYTE</b> hat sich ins System gehackt und den Schlitten mit <b>8 Eis-Schlössern</b> verriegelt. Ihr seid die <b>Elfen-Einsatztruppe</b>, Team <b style="color:var(--gold)">'+esc(S.team)+'</b>. Knackt alle Schlösser, sammelt die 8 Code-Kristalle und gebt den Startcode ein, bevor der Countdown abläuft!</p>'+
+  '</div></div>'+
+  '<h3 style="margin-top:22px">Eure Einsatzregeln</h3><div class="rules">'+
+   '<div class="rule"><div class="ri">🗺️</div><div><b>8 Stationen, freie Reihenfolge.</b> 5 löst ihr direkt am iPad, 3 sind <b>Außeneinsätze</b>: Dafür müsst ihr ein Poster im Schulhaus finden.</div></div>'+
+   '<div class="rule"><div class="ri">★</div><div><b>Bis zu 10 Punkte pro Station.</b> Jeder Fehlversuch −1 Punkt. Tipps kosten −2 bzw. −3 Punkte.</div></div>'+
+   '<div class="rule"><div class="ri">🆘</div><div><b>Ihr steckt fest?</b> Mit der Notfall-Lösung bekommt ihr den Kristall trotzdem – aber 0 Punkte für die Station.</div></div>'+
+   '<div class="rule"><div class="ri">⏱</div><div><b>Zeitbonus bis 10 Punkte:</b> Je schneller ihr den Schlitten startet, desto mehr. Danach wartet eine Bonus-Mission.</div></div>'+
+   '<div class="rule"><div class="ri">🤝</div><div><b>Teamwork:</b> Wechselt euch am iPad ab. Rechnet auf eurem Notizzettel mit – jede und jeder!</div></div>'+
+   '<div class="rule"><div class="ri">🚶</div><div><b>Im Schulhaus:</b> gehen statt rennen, leise sein, Poster nicht abhängen, iPad immer festhalten.</div></div>'+
+  '</div>'+
+  '<div class="card center" style="margin-top:20px"><p style="font-size:19px;margin:0 0 12px"><b>Wartet auf das Startsignal eurer Lehrkraft!</b> Mit dem Start läuft euer Countdown ('+CFG.missionMin+' Minuten).</p>'+
+  '<button class="btn big green" onclick="startMission()">🚀 Mission starten</button></div>'+
+  '<div class="row" style="margin-top:14px"><button class="btn ghost small" onclick="go(\'team\')">← Team ändern</button></div></div>';
+}
+function startMission(){
+  if(!S.st){ S.st=Date.now();
+    if(SCORM.active()){ var ls=SCORM.get('cmi.core.lesson_status'); if(ls==='not attempted'||ls==='') SCORM.set('cmi.core.lesson_status','incomplete'); }
+    logI('TEAM', S.team+' (Nr. '+S.no+') - '+S.mem, 'neutral', 0, 0);
+  }
+  sfx('alarm'); go('hub');
+}
+
+/* --- Karte --- */
+var NODEPOS = [[150,175],[355,110],[645,110],[850,175],[860,425],[650,520],[350,520],[140,425]];
+function recommended(){ if(solvedCount()>0 || !S.no) return -1; return (S.no-1)%8; }
+function renderHub(){
+  var rec=recommended(), n=solvedCount(), allDone=n===8;
+  var stars=''; var seed=7; function rnd(){ seed=(seed*9301+49297)%233280; return seed/233280; }
+  for(var i=0;i<60;i++) stars+='<circle cx="'+(rnd()*1000).toFixed(0)+'" cy="'+(rnd()*330).toFixed(0)+'" r="'+(rnd()*1.8+.4).toFixed(1)+'" fill="#fff" opacity="'+(rnd()*.6+.3).toFixed(2)+'"/>';
+  var svg='<svg viewBox="0 0 1000 640" role="img" aria-label="Karte der Nordpol-Zentrale">'+
+   '<defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081133"/><stop offset=".6" stop-color="#17306a"/><stop offset="1" stop-color="#2a4a8c"/></linearGradient>'+
+   '<linearGradient id="gaur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38d39f" stop-opacity="0"/><stop offset=".3" stop-color="#38d39f" stop-opacity=".55"/><stop offset=".6" stop-color="#a58bff" stop-opacity=".45"/><stop offset="1" stop-color="#7cc8ff" stop-opacity="0"/></linearGradient>'+
+   '<radialGradient id="gnode" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3a5bb0"/><stop offset="1" stop-color="#1a2c66"/></radialGradient>'+
+   '<radialGradient id="gout" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#c0662b"/><stop offset="1" stop-color="#6b2f12"/></radialGradient>'+
+   '<radialGradient id="gdone" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#1f9b74"/><stop offset="1" stop-color="#0b4434"/></radialGradient></defs>'+
+   '<rect width="1000" height="640" fill="url(#gsky)"/>'+stars+
+   '<path d="M-20 120 C200 40 380 160 560 80 S900 30 1020 110 L1020 170 C850 110 700 210 520 150 S180 120 -20 190Z" fill="url(#gaur)" opacity=".8"/>'+
+   '<path d="M0 330 C150 290 260 320 400 300 S700 270 820 300 1000 290 1000 290 V640 H0Z" fill="#cfe6ff" opacity=".18"/>'+
+   '<path d="M0 380 C180 340 330 380 520 350 S830 330 1000 360 V640 H0Z" fill="#e9f5ff" opacity=".22"/>'+
+   '<path d="M0 450 C200 420 420 470 600 440 S880 420 1000 450 V640 H0Z" fill="#f4faff" opacity=".28"/>';
+  [[38,330],[72,348],[962,330],[930,350],[30,612],[972,612],[500,614]].forEach(function(t){ svg+='<g transform="translate('+(t[0]-16)+','+(t[1]-36)+') scale(.55)" opacity=".75">'+ICONS.tree+'</g>'; });
+  STATIONS.forEach(function(s,i){ var p=NODEPOS[i]; svg+='<path d="M500 330 Q'+((500+p[0])/2+ (i%2?30:-30))+' '+((330+p[1])/2)+' '+p[0]+' '+p[1]+'" stroke="'+((S.sec[s.id]&&S.sec[s.id].ok)?'#38d39f':'rgba(201,236,255,.45)')+'" stroke-width="4" fill="none" stroke-dasharray="3 12" stroke-linecap="round"/>'; });
+  // Zentrale
+  svg+='<g class="node'+(allDone?' rec':'')+'" onclick="openFinal()"><circle class="halo" cx="500" cy="330" r="48" fill="none" stroke="#ffc94a" stroke-width="4" opacity="0"/>'+
+    '<path d="M462 380 L476 300 H524 L538 380Z" fill="#2a3f80" stroke="#c9ecff" stroke-width="3"/><rect x="470" y="318" width="60" height="16" rx="4" fill="#0b1d3a"/>'+
+    '<text x="500" y="331" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" fill="'+(allDone?'#38d39f':'#ff4d6d')+'">'+(allDone?'BEREIT':'GESPERRT')+'</text>'+
+    '<g transform="translate(466,232) scale(1.06)">'+ICONS.star+'</g>'+
+    '<text class="lab" x="500" y="410" text-anchor="middle">NORDSTERN-Zentrale</text><text class="sub" x="500" y="432" text-anchor="middle">'+(allDone?'Startcode eingeben!':n+' / 8 Kristalle')+'</text></g>';
+  STATIONS.forEach(function(s,i){
+    var p=NODEPOS[i], x=S.sec[s.id]||{}, done=!!x.ok, fill=done?'url(#gdone)':(s.outdoor?'url(#gout)':'url(#gnode)');
+    svg+='<g class="node'+(i===rec?' rec':'')+'" onclick="openStation(\''+s.id+'\')" role="button" aria-label="Station '+s.no+'">'+
+     '<circle class="halo" cx="'+p[0]+'" cy="'+p[1]+'" r="48" fill="none" stroke="#ffc94a" stroke-width="4" opacity="0"/>'+
+     '<g class="ring" style="transform-origin:'+p[0]+'px '+p[1]+'px"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="46" fill="'+fill+'" stroke="'+(done?'#a5f5d8':(s.outdoor?'#ffb37a':'#c9ecff'))+'" stroke-width="4"/>'+
+     '<g transform="translate('+(p[0]-28)+','+(p[1]-28)+') scale(.875)">'+ICONS[s.icon]+'</g></g>'+
+     '<circle cx="'+(p[0]-36)+'" cy="'+(p[1]-34)+'" r="15" fill="#0a1230" stroke="#fff" stroke-width="2.5"/><text x="'+(p[0]-36)+'" y="'+(p[1]-28)+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#fff">'+s.no+'</text>'+
+     (done? '<path d="M'+(p[0]+36)+' '+(p[1]-52)+' l16 9 v18 l-16 9 -16 -9 v-18z" fill="#c9ecff" stroke="#fff" stroke-width="2"/><text x="'+(p[0]+36)+'" y="'+(p[1]-28)+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="19" fill="#0b2350">'+s.letter+'</text>'
+          : '<g transform="translate('+(p[0]+24)+','+(p[1]-56)+')"><rect x="0" y="10" width="24" height="18" rx="4" fill="#c9ecff"/><path d="M5 11 V7 a7 7 0 0 1 14 0 V11" stroke="#c9ecff" stroke-width="3.5" fill="none"/><circle cx="12" cy="19" r="2.6" fill="#1a2c66"/></g>')+
+     (s.outdoor?'<rect x="'+(p[0]-44)+'" y="'+(p[1]+30)+'" width="88" height="22" rx="11" fill="#ff8c3c"/><text x="'+p[0]+'" y="'+(p[1]+46)+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#fff">POSTER '+s.poster+'</text>':'')+
+     '<text class="lab" x="'+p[0]+'" y="'+(p[1]+(s.outdoor?76:74))+'" text-anchor="middle">'+s.title+'</text>'+
+     '<text class="sub" x="'+p[0]+'" y="'+(p[1]+(s.outdoor?96:94))+'" text-anchor="middle">'+(done?('✓ '+(x.p||0)+' Punkte'):s.topic)+'</text></g>';
+  });
+  svg+='</svg>';
+  var list = STATIONS.map(function(s){ var ok=S.sec[s.id]&&S.sec[s.id].ok; return '<button class="hl'+(ok?' done':'')+'" onclick="openStation(\''+s.id+'\')">'+icon(s.icon,34)+'<span>'+s.no+' · '+s.title+(ok?' ✓':'')+'</span></button>'; }).join('');
+  return '<div class="wrap"><div class="hubtop"><div><div class="kicker">Lagekarte</div><h2 style="margin:0">Knackt die 8 Eis-Schlösser!</h2></div>'+
+    (rec>=0?'<div class="pill gold">⭐ Euer Startpunkt: Station '+(rec+1)+'</div>':'<div class="pill blue">'+n+' von 8 Kristallen gesichert</div>')+'</div>'+
+    '<div class="mapbox">'+svg+'</div>'+
+    '<div class="legend"><span><i class="dot" style="background:#2a4590"></i>am iPad lösen</span><span><i class="dot" style="background:#c0662b"></i>Außeneinsatz: Poster im Schulhaus suchen</span><span><i class="dot" style="background:#38d39f"></i>geknackt</span></div>'+
+    '<div class="hublist">'+list+'</div></div>';
+}
+function openStation(id){ sfx('tap'); var x=sec(id); if(!x.o){ x.o=Date.now(); } go('station',id); }
+function openFinal(){ if(S.fin){ go('win'); return; } if(solvedCount()<8){ sfx('bad'); toast('🔒 Gesperrt! Ihr braucht erst alle 8 Kristalle ('+solvedCount()+'/8).'); return; } sfx('tap'); go('final'); }
+
+/* --- Station --- */
+function getSt(id){ for(var i=0;i<STATIONS.length;i++) if(STATIONS[i].id===id) return STATIONS[i]; return id==='bonus'?BONUS:null; }
+function renderStation(id){
+  var s=getSt(id), x=sec(id); A[id]=A[id]||{}; CHK[id]=CHK[id]||{};
+  var h='<div class="wrap"><div class="row" style="justify-content:space-between"><button class="btn ghost small" onclick="go(\'hub\')">← Zur Karte</button>'+
+   '<div class="row" style="gap:8px"><span class="pill">Station '+s.no+' / 8</span><span class="pill blue">'+s.topic+'</span>'+(s.outdoor?'<span class="pill orange">🚶 Außeneinsatz · Poster '+s.poster+'</span>':'')+'</div></div>'+
+   '<div class="st-head"><div class="st-icon'+(s.outdoor?' out':'')+'">'+icon(s.icon,52)+'</div><div><div class="kicker" style="font-size:13px">'+s.place+'</div><h2 style="margin:0">'+s.title+'</h2><div class="muted">'+s.story+'</div></div></div>'+
+   '<div class="quip"><div class="mini">'+frostbyte(74)+'</div><div class="bubble"><b>FROSTBYTE:</b> '+s.quip+'</div></div>';
+  if(s.outdoor) h+='<div class="outdoor"><div class="psym">'+icon(s.icon,50)+'</div><div><b style="font-size:19px">Außeneinsatz!</b><br>Sucht im Schulhaus das <b>Poster '+s.poster+'</b> mit diesem Symbol. Dort findet ihr alle Infos, die ihr für diese Station braucht. Nehmt das iPad mit!</div></div>';
+  if(id==='s5') h+='<div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-around">'+balanceSVG(['L','L','S'],'110 g',1)+balanceSVG(['L','S'],'70 g',2)+balanceSVG(['S','G','G'],'50 g',3)+'</div><p class="muted center" style="margin:4px 0 0">Alle drei Waagen sind im Gleichgewicht. Gleiche Dinge wiegen gleich viel.</p></div>';
+  if(x.ok){
+    h+='<div class="card center" style="border-color:rgba(56,211,159,.7);background:rgba(56,211,159,.12)"><div class="bigcrystal" style="animation:none;width:100px;height:116px;font-size:56px">'+s.letter+'</div><h3>Schloss geknackt!</h3><p>'+(x.x?'Mit Notfall-Lösung: 0 Punkte.':'Ihr habt <b>'+x.p+' Punkte</b> geholt.')+'</p><p class="muted">Lösung: '+s.solution+'</p><button class="btn" onclick="go(\'hub\')">Zur Karte ➜</button></div></div>';
+    return h;
+  }
+  h+=renderParts(s);
+  var hints=''; for(var i=0;i<x.h;i++) hints+='<div class="hint"><b>Tipp '+(i+1)+':</b> '+s.hints[i]+'</div>';
+  h+=hints;
+  var canEm = (x.h>=2 || x.w>=CFG.emergencyAfterWrong);
+  h+='<div class="actions"><div class="row" style="gap:8px">'+
+     (x.h<2?'<button class="btn ghost small" onclick="askHint(\''+id+'\')">💡 Tipp '+(x.h+1)+' (−'+CFG.hintCost[x.h]+')</button>':'')+
+     (canEm?'<button class="btn red small" onclick="askEmergency(\''+id+'\')">🆘 Notfall-Lösung</button>':'')+
+     '<span class="potential">Noch möglich: <b>'+potential(id)+'</b> Pkt · Fehlversuche: '+x.w+'</span></div>'+
+     '<button class="btn green big" onclick="checkStation(\''+id+'\')">🔓 Prüfen</button></div></div>';
+  return h;
+}
+function renderParts(s){
+  var id=s.id, h='';
+  s.parts.forEach(function(p){
+    var st=CHK[id][p.k]; var cls=st===true?' ok':(st===false?' bad':'');
+    h+='<div class="card part'+cls+'" id="part-'+id+'-'+p.k+'"><span class="pk">'+p.k+')</span>'+(st===true?'<span class="verdict">✅</span>':(st===false?'<span class="verdict">❌</span>':''))+'<div class="q">'+p.q+'</div>';
+    h+=renderInput(id,p)+'</div>';
+  });
+  return h;
+}
+function fieldHTML(id,k,sub,cls){ var key=k+(sub?'.'+sub:''); var v=A[id][key]||''; var act=UI.kpField && UI.kpField.id===id && UI.kpField.key===key; return '<button class="field'+(cls?' '+cls:'')+(v?'':' empty')+(act?' act':'')+'" id="f-'+id+'-'+key.replace('.','_')+'" onclick="openKP(\''+id+'\',\''+key+'\')">'+(v||'?')+'</button>'; }
+function renderInput(id,p){
+  var a=A[id];
+  if(p.type==='num') return '<div class="ansrow">'+fieldHTML(id,p.k)+(p.unit?'<span>'+p.unit+'</span>':'')+'</div>';
+  if(p.type==='frac') return '<div class="ansrow"><span class="frac">'+fieldHTML(id,p.k,'n','sm')+'<span class="bar"></span>'+fieldHTML(id,p.k,'d','sm')+'</span>'+(p.unit?'<span>'+p.unit+'</span>':'')+'<span class="muted" style="font-family:var(--bfont);font-size:14px;font-weight:700">oben Zähler, unten Nenner</span></div>';
+  if(p.type==='choice'){ return '<div class="chips">'+p.opts.map(function(o){ return '<button class="chip'+(a[p.k]===o?' sel':'')+'" onclick="setChoice(\''+id+'\',\''+p.k+'\',\''+o+'\')">'+o+'</button>'; }).join('')+'</div>'; }
+  if(p.type==='order'){
+    var seq=a[p.k]||[];
+    var it=p.items.map(function(o){ var i=seq.indexOf(o.id); return '<button class="oi'+(i>=0?' sel':'')+'" onclick="orderTap(\''+id+'\',\''+p.k+'\',\''+o.id+'\')"><b>'+o.b+'</b><span class="tv">'+o.v+'</span>'+(i>=0?'<span class="num">'+(i+1)+'</span>':'')+'</button>'; }).join('');
+    var sq=seq.map(function(sid){ var o=p.items.filter(function(z){return z.id===sid;})[0]; return '<span class="sq">'+o.v+'</span>'; }).join('<span>➜</span>');
+    return '<div class="order-items">'+it+'</div><div class="seq"><span class="muted" style="font-weight:800">kalt</span> '+(sq||'<span class="muted">… tippt die Orte an …</span>')+' <span class="muted" style="font-weight:800">warm</span>'+(seq.length?'<button class="btn ghost small" style="margin-left:auto" onclick="A[\''+id+'\'][\''+p.k+'\']=[];touched(\''+id+'\',\''+p.k+'\');render()">↺ neu</button>':'')+'</div>';
+  }
+  if(p.type==='pair'){
+    var m=a[p.k]||{}; var colors=['#ffc94a','#38d39f','#ff8fa3','#a58bff','#7cc8ff'];
+    var L=p.left.map(function(o,i){ var on=m[o.id]; var c=colors[i]; return '<button class="pc'+(UI.pairSel===o.id?' sel':'')+'" style="border-color:'+(on||UI.pairSel===o.id?c:'')+'" onclick="pairLeft(\''+id+'\',\''+p.k+'\',\''+o.id+'\')">'+(on?'<span class="tag" style="background:'+c+'">'+(i+1)+'</span>':'')+o.h+'</button>'; }).join('');
+    var R=p.right.map(function(o){ var who=null, wi=-1; p.left.forEach(function(l,i){ if(m[l.id]===o.id){ who=l.id; wi=i; } }); var c=wi>=0?colors[wi]:''; return '<button class="pc" style="border-color:'+c+'" onclick="pairRight(\''+id+'\',\''+p.k+'\',\''+o.id+'\')">'+(wi>=0?'<span class="tag" style="background:'+c+'">'+(wi+1)+'</span>':'')+o.h+'</button>'; }).join('');
+    return '<div class="pairs"><div class="pcol"><div class="muted center" style="font-weight:800">Bruch</div>'+L+'</div><div class="pcol"><div class="muted center" style="font-weight:800">Dezimalzahl</div>'+R+'</div></div>';
+  }
+  if(p.type==='tri'){
+    var o=a[p.k]||{};
+    return '<div class="tris">'+p.items.map(function(t){ var v=o[t.id]||{};
+      return '<div class="tri"><div class="tn">Kristall '+t.id+'</div>'+TRIS[t.id]+
+       '<div class="cl">nach Seiten</div><div class="chips">'+['gleichseitig','gleichschenklig','unregelmäßig'].map(function(c){ return '<button class="chip'+(v.s===c?' sel':'')+'" onclick="setTri(\''+id+'\',\''+p.k+'\',\''+t.id+'\',\'s\',\''+c+'\')">'+c+'</button>'; }).join('')+'</div>'+
+       '<div class="cl">nach Winkeln</div><div class="chips">'+['spitzwinklig','rechtwinklig','stumpfwinklig'].map(function(c){ return '<button class="chip'+(v.a===c?' sel':'')+'" onclick="setTri(\''+id+'\',\''+p.k+'\',\''+t.id+'\',\'a\',\''+c+'\')">'+c+'</button>'; }).join('')+'</div></div>'; }).join('')+'</div>';
+  }
+  if(p.type==='grid'){
+    var g=a[p.k]||{};
+    var h='<div class="grid-wrap"><table class="lg"><tr><th></th>'; p.sets.forEach(function(st,si){ if(si) h+='<th></th>'; h+='<th class="set" colspan="'+st.c.length+'">'+st.n+'</th>'; }); h+='</tr><tr><th></th>';
+    p.sets.forEach(function(st,si){ if(si) h+='<th></th>'; st.c.forEach(function(c){ h+='<th class="rot"><div>'+c+'</div></th>'; }); }); h+='</tr>';
+    p.people.forEach(function(pe){ h+='<tr><td class="nm">'+pe+'</td>'; p.sets.forEach(function(st,si){ if(si) h+='<td class="gap"></td>'; st.c.forEach(function(c){ var key=si+'|'+pe+'|'+c, v=g[key]||0; h+='<td><button class="lc'+(v===1?' x':(v===2?' c':''))+'" onclick="gridTap(\''+id+'\',\''+p.k+'\',\''+key+'\')">'+(v===1?'✗':(v===2?'✓':''))+'</button></td>'; }); }); h+='</tr>'; });
+    return h+'</table></div>';
+  }
+  return '';
+}
+function touched(id,k){ if(CHK[id]) CHK[id][k]=null; }
+function setChoice(id,k,o){ touched(id,k); A[id][k]=o; sfx('tap'); render(); }
+function setTri(id,k,t,dim,val){ touched(id,k); var o=A[id][k]=A[id][k]||{}; o[t]=o[t]||{}; o[t][dim]=val; sfx('tap'); render(); }
+function orderTap(id,k,oid){ touched(id,k); var seq=A[id][k]=A[id][k]||[]; var i=seq.indexOf(oid); if(i>=0) seq.splice(i,1); else seq.push(oid); sfx('tap'); render(); }
+function pairLeft(id,k,lid){ touched(id,k); var m=A[id][k]=A[id][k]||{}; if(m[lid]){ delete m[lid]; UI.pairSel=null; } else UI.pairSel=(UI.pairSel===lid?null:lid); sfx('tap'); render(); }
+function pairRight(id,k,rid){ touched(id,k); var m=A[id][k]=A[id][k]||{}; if(!UI.pairSel){ for(var l in m){ if(m[l]===rid){ delete m[l]; render(); return; } } toast('Tippt zuerst links auf einen Bruch!'); return; } for(var l2 in m){ if(m[l2]===rid) delete m[l2]; } m[UI.pairSel]=rid; UI.pairSel=null; sfx('tap'); render(); }
+function gridTap(id,k,key){ touched(id,k); var g=A[id][k]=A[id][k]||{}; g[key]=((g[key]||0)+1)%3; sfx('tap'); render(); }
+
+/* Prüfen */
+function parseNum(s){ if(s==null) return NaN; s=String(s).replace(/−/g,'-').replace(',','.'); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=b; b=a%b; a=t; } return a; }
+function checkPart(id,p){
+  var a=A[id]||{};
+  if(p.type==='num'){ var v=parseNum(a[p.k]); return !isNaN(v) && Math.abs(v-p.ans)<1e-9; }
+  if(p.type==='frac'){ var n=parseNum(a[p.k+'.n']), d=parseNum(a[p.k+'.d']); if(isNaN(n)||isNaN(d)||d===0||n%1||d%1) return false; if(n*p.ans[1]!==p.ans[0]*d) return false; if(p.reduce && gcd(n,d)!==1) return false; return true; }
+  if(p.type==='choice') return a[p.k]===p.ans;
+  if(p.type==='order'){ var s=a[p.k]||[]; return s.join(',')===p.sol.join(','); }
+  if(p.type==='pair'){ var m=a[p.k]||{}; for(var l in p.sol){ if(m[l]!==p.sol[l]) return false; } return true; }
+  if(p.type==='tri'){ var o=a[p.k]||{}; for(var i=0;i<p.items.length;i++){ var t=p.items[i], v=o[t.id]||{}; if(v.s!==t.s||v.a!==t.a) return false; } return true; }
+  if(p.type==='grid'){ var g=a[p.k]||{}; for(var pi=0;pi<p.people.length;pi++){ var pe=p.people[pi]; for(var si=0;si<p.sets.length;si++){ var st=p.sets[si]; for(var ci=0;ci<st.c.length;ci++){ var c=st.c[ci], want=(p.sol[pe][si]===c), has=(g[si+'|'+pe+'|'+c]===2); if(want!==has) return false; } } } return true; }
+  return false;
+}
+function incomplete(id,p){
+  var a=A[id]||{};
+  if(p.type==='num') return !a[p.k];
+  if(p.type==='frac') return !a[p.k+'.n']||!a[p.k+'.d'];
+  if(p.type==='choice') return !a[p.k];
+  if(p.type==='order') return (a[p.k]||[]).length<p.items.length;
+  if(p.type==='pair') return Object.keys(a[p.k]||{}).length<p.left.length;
+  if(p.type==='tri'){ var o=a[p.k]||{}; return p.items.some(function(t){ return !o[t.id]||!o[t.id].s||!o[t.id].a; }); }
+  return false;
+}
+function checkStation(id){
+  closeKP();
+  var s=getSt(id), x=sec(id); if(x.ok) return;
+  var miss=s.parts.filter(function(p){ return incomplete(id,p); });
+  if(miss.length){ sfx('bad'); toast('Noch nicht alles ausgefüllt: Teil '+miss.map(function(p){return p.k+')';}).join(', ')); return; }
+  var all=true; s.parts.forEach(function(p){ var r=checkPart(id,p); CHK[id][p.k]=r; if(!r) all=false; });
+  if(all){ solve(id,false); return; }
+  x.w++; save('station:'+id); sfx('bad');
+  render();
+  var anyBad=document.querySelector('.part.bad'); if(anyBad) anyBad.scrollIntoView({behavior:'smooth',block:'center'});
+  toast('❌ Falsch! Frostbyte lacht: „HAHA!" (−'+CFG.wrongCost+' Punkt)'+(x.w===CFG.emergencyAfterWrong?' · Notfall-Lösung jetzt möglich':''));
+}
+function solve(id, emergency){
+  var s=getSt(id), x=sec(id);
+  x.ok=1; x.x=emergency?1:0; x.p=emergency?0:potential(id); x.t=Date.now();
+  var lat=x.o?(x.t-x.o)/1000:0;
+  logI('S'+s.no+'_'+SLUG[s.id], 'Pkt '+x.p+'/'+CFG.stationMax+' | Tipps '+x.h+' | Fehlversuche '+x.w+(emergency?' | NOTFALL-LOESUNG':'')+' | nach '+mmss(elapsed())+' min', emergency?'wrong':'correct', CFG.stationMax, lat);
+  save('hub');
+  sfx('crystal'); if(!emergency) confetti(2000);
+  var n=solvedCount();
+  modal('<div class="center"><div class="kicker">Eis-Schloss '+s.no+' geknackt!</div><div class="bigcrystal">'+s.letter+'</div>'+
+    '<h2>Kristall „'+s.letter+'" gesichert!</h2><p style="font-size:19px">'+(emergency?'Notfall-Lösung genutzt: 0 Punkte – aber der Kristall gehört euch.':'+<b style="color:var(--gold)">'+x.p+' Punkte</b> für euer Team!')+'</p>'+
+    '<div class="quip" style="text-align:left;margin-top:10px"><div class="mini">'+frostbyte(64,'sad')+'</div><div class="bubble"><b>FROSTBYTE:</b> '+s.ok+'</div></div>'+
+    '<p class="muted">'+n+' von 8 Kristallen gesammelt'+(n===8?' – <b style="color:var(--green)">Die NORDSTERN-Zentrale ist bereit!</b>':'')+'</p></div>',
+    [{t:n===8?'Zur Zentrale ➜':'Zur Karte ➜', c:'', f:function(){ go(n===8?'final':'hub'); }}]);
+}
+function askHint(id){
+  var x=sec(id), c=CFG.hintCost[x.h];
+  modal('<h3>💡 Tipp '+(x.h+1)+' kaufen?</h3><p>Der Tipp kostet <b>'+c+' Punkte</b> für diese Station.</p>',
+   [{t:'Abbrechen',c:'ghost',f:closeModal},{t:'Ja, Tipp!',c:'',f:function(){ closeModal(); x.h++; save('station:'+id); sfx('tap'); render(); var hs=document.querySelectorAll('.hint'); if(hs.length) hs[hs.length-1].scrollIntoView({behavior:'smooth',block:'center'}); }}]);
+}
+function askEmergency(id){
+  var s=getSt(id);
+  modal('<h3>🆘 Notfall-Lösung?</h3><p>Ihr seht die Lösung und bekommt den Kristall – aber <b>0 Punkte</b> für diese Station. Sicher?</p>',
+   [{t:'Nein, weiter knobeln',c:'ghost',f:closeModal},{t:'Lösung zeigen',c:'red',f:function(){ closeModal(); modal('<h3>Lösung Station '+s.no+'</h3><p style="font-size:18px">'+s.solution+'</p><p class="muted">Schaut euch die Lösung genau an – so etwas kommt bestimmt wieder dran!</p>',[{t:'Verstanden ➜',c:'',f:function(){ closeModal(); solve(s.id,true); }}]); }}]);
+}
+
+/* --- Tastenfeld --- */
+var kp=document.getElementById('kp');
+kp.innerHTML='<div class="kph"><span id="kpl">Eingabe</span><button class="iconbtn" onclick="closeKP()" aria-label="schließen">✕</button></div><div class="keys">'+
+ ['7','8','9','⌫','4','5','6','−','1','2','3',','].map(function(k){ return '<button class="k'+(/[⌫−,]/.test(k)?' op':'')+'" data-k="'+k+'">'+k+'</button>'; }).join('')+
+ '<button class="k zero" data-k="0">0</button><button class="k ok" data-k="next">Weiter ➜</button></div>';
+kp.addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('[data-k]'):null; if(!b) return; kpKey(b.getAttribute('data-k')); });
+function kpFields(){ var list=[]; var s=UI.kpField?getSt(UI.kpField.id):null; if(!s) return list; s.parts.forEach(function(p){ if(p.type==='num') list.push(p.k); if(p.type==='frac'){ list.push(p.k+'.n'); list.push(p.k+'.d'); } }); return list; }
+function openKP(id,key){ UI.kpField={id:id,key:key}; document.body.classList.add('kpopen'); kp.classList.add('open'); var lab=key.replace('.n',' – Zähler').replace('.d',' – Nenner'); document.getElementById('kpl').textContent='Eingabe Teil '+lab.charAt(0)+')'+lab.slice(1); refreshFields(); sfx('tap'); var el=document.getElementById('f-'+id+'-'+key.replace('.','_')); if(el) setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'center'}); },50); }
+function closeKP(){ UI.kpField=null; kp.classList.remove('open'); document.body.classList.remove('kpopen'); refreshFields(); }
+function refreshFields(){ var els=document.querySelectorAll('.field'); for(var i=0;i<els.length;i++) els[i].classList.remove('act'); if(UI.kpField){ var el=document.getElementById('f-'+UI.kpField.id+'-'+UI.kpField.key.replace('.','_')); if(el) el.classList.add('act'); } }
+function kpKey(k){
+  if(!UI.kpField) return; var id=UI.kpField.id, key=UI.kpField.key; var v=A[id][key]||'';
+  if(k==='next'){ var L=kpFields(), i=L.indexOf(key); if(i>=0 && i<L.length-1){ openKP(id,L[i+1]); } else closeKP(); return; }
+  if(k==='⌫') v=v.slice(0,-1);
+  else if(k==='−'){ v = v.charAt(0)==='−' ? v.slice(1) : '−'+v; }
+  else if(k===','){ if(v.indexOf(',')<0) v=(v===''||v==='−')?v+'0,':v+','; }
+  else { if(v.replace(/[−,]/g,'').length<7) v+=k; }
+  A[id][key]=v; sfx('tap');
+  var el=document.getElementById('f-'+id+'-'+key.replace('.','_')); if(el){ el.textContent=v||'?'; el.classList.toggle('empty',!v); }
+  var pk=key.split('.')[0]; if(CHK[id] && CHK[id][pk]!=null){ CHK[id][pk]=null; var pe=document.getElementById('part-'+id+'-'+pk); if(pe){ pe.classList.remove('ok','bad'); var vd=pe.querySelector('.verdict'); if(vd) vd.parentNode.removeChild(vd); } }
+}
+document.addEventListener('keydown',function(e){
+  if(!UI.kpField) return; var k=e.key;
+  if(/^[0-9]$/.test(k)) kpKey(k); else if(k===','||k==='.') kpKey(','); else if(k==='-') kpKey('−'); else if(k==='Backspace') kpKey('⌫'); else if(k==='Enter'||k==='Tab') kpKey('next'); else if(k==='Escape') closeKP(); else return;
+  e.preventDefault();
+});
+
+/* --- Modal --- */
+var ov=document.getElementById('ov'), MB=[];
+function modal(html,btns){ MB=btns||[]; ov.innerHTML='<div class="mod">'+html+'<div class="row">'+MB.map(function(b,i){ return '<button class="btn '+(b.c||'')+'" data-mb="'+i+'">'+b.t+'</button>'; }).join('')+'</div></div>'; ov.classList.add('open'); }
+ov.addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('[data-mb]'):null; if(b){ var f=MB[+b.getAttribute('data-mb')]; if(f&&f.f) f.f(); } });
+function closeModal(){ ov.classList.remove('open'); ov.innerHTML=''; }
+
+/* --- Finale --- */
+var FIN = { pick:[] };
+var SCRAMBLE = [2,1,7,6,4,0,5,3]; // Reihenfolge der Kristalle (Indizes in STATIONS)
+function renderFinal(){
+  var slots='', tiles='';
+  for(var i=0;i<CFG.word.length;i++){ var t=FIN.pick[i]; slots+='<div class="slot'+(t!=null?' f':'')+'" onclick="finUnpick('+i+')">'+(t!=null?STATIONS[t].letter:'')+'</div>'; }
+  SCRAMBLE.forEach(function(si){ tiles+='<button class="tile'+(FIN.pick.indexOf(si)>=0?' used':'')+'" onclick="finPick('+si+')">'+STATIONS[si].letter+'</button>'; });
+  return '<div class="wrap"><div class="row" style="justify-content:space-between"><button class="btn ghost small" onclick="go(\'hub\')">← Zur Karte</button><span class="pill gold">Finale · bis zu '+CFG.finalMax+' Punkte + Zeitbonus</span></div>'+
+   '<div class="center" style="margin-top:10px"><div class="kicker">NORDSTERN-Zentrale</div><h2>Die Schlitten-Startsequenz</h2></div>'+
+   '<div class="quip"><div class="mini">'+frostbyte(74)+'</div><div class="bubble"><b>FROSTBYTE:</b> Ihr habt alle 8 Kristalle?! Egal! Ohne das richtige Startwort hebt der Schlitten NIEMALS ab!</div></div>'+
+   '<div class="card center"><p style="font-size:19px;margin-top:0">Bringt eure 8 Code-Kristalle in die richtige Reihenfolge. Sie ergeben ein Wort, das am 24. Dezember für viele leuchtende Augen sorgt.</p>'+
+   '<div class="slots">'+slots+'</div><div class="tiles">'+tiles+'</div>'+
+   (S.fw>=2?'<div class="hint" style="text-align:left"><b>Funkspruch vom Weihnachtsmann:</b> Es liegt unter dem Baum und ist meist bunt eingepackt …</div>':'')+
+   '<div class="row" style="justify-content:center;margin-top:18px"><button class="btn ghost" onclick="FIN.pick=[];render()">↺ Neu legen</button><button class="btn green big" onclick="finCheck()">🚀 Schlitten starten!</button></div>'+
+   '<p class="muted">Fehlversuche: '+S.fw+' (je −1 Punkt)</p></div></div>';
+}
+function finPick(i){ if(FIN.pick.length>=CFG.word.length || FIN.pick.indexOf(i)>=0) return; FIN.pick.push(i); sfx('tap'); render(); }
+function finUnpick(i){ if(FIN.pick[i]==null) return; FIN.pick.splice(i,1); sfx('tap'); render(); }
+function finCheck(){
+  if(FIN.pick.length<CFG.word.length){ sfx('bad'); toast('Legt alle 8 Kristalle!'); return; }
+  var w=FIN.pick.map(function(i){ return STATIONS[i].letter; }).join('');
+  if(w!==CFG.word){ S.fw++; save('final'); sfx('bad'); toast('❌ Der Motor stottert … Das ist nicht das Startwort! (−1)'); FIN.pick=[]; render(); return; }
+  S.fin=1; S.ft=Math.round(elapsed()); S.fp=Math.max(1,CFG.finalMax-S.fw); S.tb=timeBonus(S.ft);
+  logI('FINALE_Startcode','Pkt '+S.fp+'/'+CFG.finalMax+' | Fehlversuche '+S.fw+' | Zeit '+mmss(S.ft)+' min | Zeitbonus '+S.tb+'/'+CFG.maxTimeBonus,'correct',CFG.finalMax,null);
+  logI('ERGEBNIS_Hauptmission','Gesamt '+total()+' Pkt | Stationen '+stationPts()+' | Finale '+S.fp+' | Zeitbonus '+S.tb+' | Zeit '+mmss(S.ft)+' min','neutral',0,S.ft);
+  save('win'); sfx('jingle'); confetti(3500); go('win');
+}
+function summaryTable(){
+  var rows=STATIONS.map(function(s){ var x=S.sec[s.id]||{}; return '<tr><td>'+s.no+' · '+s.title+(x.x?' <span class="muted">(Notfall)</span>':'')+'</td><td>'+(x.p||0)+' / '+CFG.stationMax+'</td></tr>'; }).join('');
+  return '<table class="sumtab">'+rows+'<tr><td>Startcode</td><td>'+S.fp+' / '+CFG.finalMax+'</td></tr><tr><td>Zeitbonus ('+mmss(S.ft)+' min)</td><td>'+S.tb+' / '+CFG.maxTimeBonus+'</td></tr>'+
+   '<tr><td>Bonus-Mission</td><td>'+(S.bon?S.bp+' / '+CFG.bonusMax:'–')+'</td></tr><tr class="tot"><td>Gesamt</td><td>'+total()+' / 100</td></tr></table>';
+}
+function renderWin(){
+  return '<div class="wrap"><div class="sky-scene"><div class="moon"></div><div class="sleigh">'+sleighSVG()+'</div>'+
+   '<div style="position:absolute;left:0;right:0;bottom:16px;text-align:center"><h1 style="font-size:40px;margin:0;text-shadow:0 4px 20px rgba(0,0,0,.6)">🎄 WEIHNACHTEN IST GERETTET! 🎄</h1></div></div>'+
+   '<div class="brief" style="margin-top:18px"><div><div class="bubble" style="margin-bottom:16px"><b>FROSTBYTE:</b> Okay, okay … ihr habt gewonnen. Ehrlich gesagt wollte ich nur auch mal mitfeiern. Frohe Weihnachten, Team '+esc(S.team)+'!</div>'+frostbyte('100%','sad')+'</div>'+
+   '<div class="card"><h3>Einsatzbericht · Team '+esc(S.team)+' (Nr. '+S.no+')</h3>'+summaryTable()+
+   '<div class="resultcode">'+esc(S.team)+' · '+total()+' Punkte · '+mmss(S.ft)+' min</div><p class="muted" style="margin:0">Euer Ergebnis ist in Moodle gespeichert. Die Platzierung verkündet eure Lehrkraft.</p></div></div>'+
+   '<div class="card center" style="margin-top:18px;border-color:rgba(255,201,74,.6)">'+(S.bon?'<p><b>Bonus-Mission erledigt!</b></p><button class="btn" onclick="go(\'end\')">Mission abschließen ➜</button>':
+   '<h3>🧊 Bonus-Mission: Frostbytes letzte Falle</h3><p>Noch Zeit? Holt euch bis zu <b>'+CFG.bonusMax+' Extrapunkte</b>. Keine Tipps – das ist die Profi-Mission!</p><div class="row" style="justify-content:center"><button class="btn big" onclick="go(\'bonus\')">Bonus-Mission starten ➜</button><button class="btn ghost" onclick="endMission()">Ohne Bonus abschließen</button></div>')+'</div></div>';
+}
+/* --- Bonus --- */
+function renderBonus(){
+  var id='bonus'; A[id]=A[id]||{}; CHK[id]=CHK[id]||{};
+  var h='<div class="wrap"><div class="row" style="justify-content:space-between"><button class="btn ghost small" onclick="go(\'win\')">← Zurück</button><span class="pill gold">Bonus · bis zu '+CFG.bonusMax+' Punkte · Fehlversuche: '+S.bw+'</span></div>'+
+   '<div class="st-head"><div class="st-icon">'+icon('crystal',52)+'</div><div><div class="kicker" style="font-size:13px">Profi-Mission</div><h2 style="margin:0">Frostbytes letzte Falle</h2><div class="muted">Zwei Profi-Rätsel. Beide müssen stimmen.</div></div></div>'+
+   '<div class="card" style="margin-bottom:14px">'+bonusTreeSVG()+'<p class="muted center" style="margin:6px 0 0">Frostbytes Eis-Tanne: ein großes Dreieck, zwei Linien von der Spitze und zwei goldene Girlanden.</p></div>';
+  h+=renderParts({id:'bonus',parts:BONUS.parts});
+  if(S.bon) h+='<div class="card center"><h3>Bonus geschafft: +'+S.bp+' Punkte!</h3><button class="btn" onclick="go(\'end\')">Mission abschließen ➜</button></div>';
+  else h+='<div class="actions"><button class="btn ghost small" onclick="endMission()">Bonus abbrechen &amp; abschließen</button><button class="btn green big" onclick="checkBonus()">🔓 Prüfen</button></div>';
+  return h+'</div>';
+}
+function checkBonus(){
+  closeKP(); var id='bonus';
+  if(BONUS.parts.some(function(p){ return incomplete(id,p); })){ sfx('bad'); toast('Füllt beide Felder aus!'); return; }
+  var all=true; BONUS.parts.forEach(function(p){ var r=checkPart(id,p); CHK[id][p.k]=r; if(!r) all=false; });
+  if(!all){ S.bw++; save('bonus'); sfx('bad'); render(); toast('❌ Noch nicht! (−1)'); return; }
+  S.bon=1; S.bp=Math.max(1,CFG.bonusMax-S.bw);
+  logI('BONUS_Profi','Pkt '+S.bp+'/'+CFG.bonusMax+' | Fehlversuche '+S.bw,'correct',CFG.bonusMax,null);
+  sfx('good'); confetti(2500); endMission();
+}
+function endMission(){
+  if(!S.done){ S.done=1; SCORM.set('cmi.core.lesson_status','completed'); logI('ERGEBNIS_Gesamt','Gesamt '+total()+'/100 | Zeit '+mmss(S.ft)+' min | Bonus '+(S.bon?S.bp:0),'neutral',0,null); }
+  save('end'); go('end');
+}
+function renderEnd(){
+  return '<div class="wrap" style="max-width:820px"><div class="center" style="margin-top:10px"><div class="kicker">Mission abgeschlossen</div><h2>Danke, Team '+esc(S.team)+'!</h2></div>'+
+   '<div class="card">'+summaryTable()+'<div class="resultcode">'+esc(S.team)+' (Nr. '+S.no+') · '+total()+' Punkte · '+mmss(S.ft)+' min</div>'+
+   '<p class="center" style="font-size:19px;margin:8px 0 0"><b>Zeigt diesen Bildschirm eurer Lehrkraft</b> und wartet auf die Siegerehrung. 🏆</p></div>'+
+   '<p class="foot">Ihr könnt das Fenster jetzt schließen. Euer Ergebnis ist gespeichert.</p></div>';
+}
+
+/* ---------------- Start ---------------- */
+function boot(){
+  SCORM.init();
+  S=freshState();
+  if(SCORM.active()){
+    STUDENT=SCORM.get('cmi.core.student_name');
+    var sd=SCORM.get('cmi.suspend_data');
+    if(sd){ try{ var o=JSON.parse(sd); if(o && o.v===1){ for(var k in o) S[k]=o[k]; } }catch(e){} }
+  } else {
+    var tb=document.createElement('div'); tb.className='testbanner'; tb.textContent='Testmodus: keine Moodle-Verbindung gefunden – Ergebnisse werden nicht gespeichert.'; document.body.appendChild(tb);
+  }
+  if(S.done) UI.screen='end';
+  else if(S.fin) UI.screen='win';
+  else if(S.st) UI.screen='hub';
+  else UI.screen='title';
+  render();
+}
+var finished=false;
+function shutdown(){ if(finished) return; finished=true; try{ if(S && S.st) save(UI.screen); }catch(e){} SCORM.finish(); }
+window.addEventListener('pagehide',shutdown);
+window.addEventListener('beforeunload',shutdown);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden' && S && S.st) save(UI.screen); });
+boot();
+</script>
+</body>
+</html>
